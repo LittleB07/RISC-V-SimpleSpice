@@ -80,11 +80,11 @@ output reg jalr,lui
                     3'b001:ALUcontrol=5'b01011;//mulh   
                     3'b010:ALUcontrol=5'b01100;//mulhsu
                     3'b011:ALUcontrol=5'b01101;//mulhu
-                    default:ALUcontrol=5'b00000;                      
-                   /* 3'b100:ALUcontrol=5'b01110;//div                       
+                    3'b100:ALUcontrol=5'b01110;//div                       
                     3'b101:ALUcontrol=5'b01111;//divu        
                     3'b110:ALUcontrol=5'b10000;//rem
-                    3'b111:ALUcontrol=5'b10001;//remu*/
+                    3'b111:ALUcontrol=5'b10001;//remu
+                    default:ALUcontrol=5'b00000;   
                 endcase
             end
             7'b0010011://I-type
