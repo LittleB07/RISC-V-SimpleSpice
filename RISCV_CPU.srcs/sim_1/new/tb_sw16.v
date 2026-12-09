@@ -43,7 +43,7 @@ module tb_sw16;
     initial begin
         // 等 mem_inst 自己的初始化完成，再装入矩阵乘法镜像
         #1;
-        $readmemh("C:/Users/49166/Desktop/riscv_cpu/software/sw16_riscvtest.txt",
+        $readmemh("sw16_riscvtest.txt",
                   dut.imem.RAM);
 
         // 在 testbench 里独立生成输入，运算按 32 位回绕

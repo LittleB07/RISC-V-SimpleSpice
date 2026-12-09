@@ -1,10 +1,10 @@
-# Basys3: 100 MHz clock, center button reset, input switches and result LED.
+# Basys3 使用 100 MHz 时钟，中央按键控制复位，开关选择输入，指示灯显示完成状态。
 set_property -dict {PACKAGE_PIN W5 IOSTANDARD LVCMOS33} [get_ports clk]
 create_clock -name sys_clk -period 10.000 [get_ports clk]
 set_property -dict {PACKAGE_PIN U18 IOSTANDARD LVCMOS33} [get_ports reset]
 
-# SW6..SW0 = source while reset; SW4..SW0 = target after reset.
-# SW8..SW7 = display selection: source / distance / microseconds / sum.
+# 复位期间用 SW[4:0] 选择起点，释放复位后用同一组开关选择终点。
+# SW[8:7] 依次选择起点、距离、运行微秒数或距离总和。
 set_property -dict {PACKAGE_PIN V17 IOSTANDARD LVCMOS33} [get_ports {sw[0]}]
 set_property -dict {PACKAGE_PIN V16 IOSTANDARD LVCMOS33} [get_ports {sw[1]}]
 set_property -dict {PACKAGE_PIN W16 IOSTANDARD LVCMOS33} [get_ports {sw[2]}]
@@ -15,10 +15,10 @@ set_property -dict {PACKAGE_PIN W14 IOSTANDARD LVCMOS33} [get_ports {sw[6]}]
 set_property -dict {PACKAGE_PIN W13 IOSTANDARD LVCMOS33} [get_ports {sw[7]}]
 set_property -dict {PACKAGE_PIN V2 IOSTANDARD LVCMOS33} [get_ports {sw[8]}]
 
-# LD0 lights when the shortest-path program has finished.
+# 最短路径程序运行结束时，LD0 亮起。
 set_property -dict {PACKAGE_PIN U16 IOSTANDARD LVCMOS33} [get_ports led]
 
-# Segment outputs: seg[0..6] are CA, CB, CC, CD, CE, CF, CG.
+# seg[0] 到 seg[6] 分别连接数码管的 CA 到 CG 段。
 set_property -dict {PACKAGE_PIN W7 IOSTANDARD LVCMOS33} [get_ports {seg[0]}]
 set_property -dict {PACKAGE_PIN W6 IOSTANDARD LVCMOS33} [get_ports {seg[1]}]
 set_property -dict {PACKAGE_PIN U8 IOSTANDARD LVCMOS33} [get_ports {seg[2]}]

@@ -1,25 +1,9 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/11/06 15:51:49
-// Design Name: 
-// Module Name: tb_cpu
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
+// 创建时间 2026/11/06 15:51:49
+// 模块名称 tb_cpu
+// 版本 0.01，创建文件。
 
-// Independent Floyd-Warshall reference checks all 24 Dijkstra distances.
+// 用 Floyd–Warshall 算出的参考距离，检查 CPU 上 Dijkstra 算出的 24 个距离。
 module tb_cpu;
     reg clk = 0, reset = 1;
     reg [8:0] sw = 0;
@@ -37,7 +21,7 @@ module tb_cpu;
     localparam [31:0] INF = 32'h3fffffff;
 
     initial begin
-        // This oracle uses all-pairs Floyd-Warshall, not the CPU's Dijkstra.
+        // 先建立所有节点之间的距离表。
         for (i = 0; i < 24; i = i + 1)
             for (j = 0; j < 24; j = j + 1) begin
                 pattern = (i * 13 + j * 7 + (i ^ j) * 3) & 7;
@@ -78,10 +62,11 @@ module tb_cpu;
             repeat (3) @(posedge dut.clk);
             @(negedge dut.clk);
             reset = 0;
-            sw[6:0] = ~input_source; // Test input capture during reset.
+            sw[6:0] = ~input_source; // 改变开关，检查复位期间保存的起点能否保持。
             source = input_source;
             while (source >= 24) source = source - 24;
             cycles = 0;
+            // 每个周期检查一次完成标志，最多等待 200000 个周期。
             while (dut.done !== 1'b1 && cycles < 200000) begin
                 @(posedge dut.clk);
                 cycles = cycles + 1;
@@ -90,6 +75,7 @@ module tb_cpu;
             total = 0;
             maximum = 0;
             digest = 32'h12345678;
+            // 第 16 至 39 项各存一个终点的距离，逐项和参考距离比较。
             for (v = 0; v < 24; v = v + 1) begin
                 d = reference[source][v];
                 if (dut.dmem.RAM[16 + v] !== d) begin

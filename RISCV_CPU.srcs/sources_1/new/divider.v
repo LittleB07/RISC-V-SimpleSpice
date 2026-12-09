@@ -1,44 +1,30 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/11/25 17:18:03
-// Design Name: 
-// Module Name: divider
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
+// åˆ›å»ºæ—¶é—´ 2026/11/25 17:18:03
+// æ¨¡å—åç§° divider
+// ç‰ˆæœ¬ 0.01ï¼Œåˆ›å»ºæ–‡ä»¶ã€‚
 
 /*
-³ı·¨·Ö½âÎª¶àÖÜÆÚ·½·¨£º
+é™¤æ³•åˆ†è§£ä¸ºå¤šå‘¨æœŸæ–¹æ³•ï¼š
 13/3:1101/0011
-±»³ıÊı´Ó¸ßµ½µÍ  ´ËÊ±µÄtemp={ÓàÊı£¬qµ±Ç°Î»}  ³ıÒÔ³ıÊıµÄ½á¹û  ÕâÒ»²½µÄÓàÊı£¨×îºóÒ»²½¾ÍÊÇ×îÖÕÓàÊı£©
+è¢«é™¤æ•°ä»é«˜åˆ°ä½  æ­¤æ—¶çš„temp={ä½™æ•°ï¼Œqå½“å‰ä½}  é™¤ä»¥é™¤æ•°çš„ç»“æœ  è¿™ä¸€æ­¥çš„ä½™æ•°ï¼ˆæœ€åä¸€æ­¥å°±æ˜¯æœ€ç»ˆä½™æ•°ï¼‰
 1                   01                      0               01
 1                   11                      1               00
 0                   00                      0               00
 1                   01                      0               01
-½á¹û£º0100(4),ÓàÊı1
+ç»“æœï¼š0100(4),ä½™æ•°1
 */
+// start å¯åŠ¨ä¸€æ¬¡æ— ç¬¦å·é™¤æ³•ã€‚busy æœ‰æ•ˆæ—¶æ¯å‘¨æœŸç®—å‡ºä¸€ä½å•†ï¼Œdone æœ‰æ•ˆæ—¶å¯è¯»å– result å’Œ remainderã€‚
 module divider(input clk,reset,start,output reg busy,done,
 input [31:0]quotient,divisor,output reg [31:0]result,remainder
-    );//quotient±»³ıÊı£¬divisor³ıÊı£¬resultÉÌ£¬remainderÓàÊı
-    reg [4:0]count;//±éÀú32Î»£¬Ã¿ÅÄÒ»Î»
-    reg [31:0]q,d;//Ëø´æ±»³ıÊıºÍ³ıÊı£¬·ÀÖ¹ËãÒ»°ëÊäÈë±ä»¯
+    );//quotientè¢«é™¤æ•°ï¼Œdivisoré™¤æ•°ï¼Œresultå•†ï¼Œremainderä½™æ•°
+    reg [4:0]count;//éå†32ä½ï¼Œæ¯æ‹ä¸€ä½
+    reg [31:0]q,d;//é”å­˜è¢«é™¤æ•°å’Œé™¤æ•°ï¼Œé˜²æ­¢ç®—ä¸€åŠè¾“å…¥å˜åŒ–
     wire [32:0]temp,remainder_next;
     wire r_bit;
+    // æŠŠè¢«é™¤æ•°çš„ä¸‹ä¸€ä½æ¥åˆ°ä½™æ•°åé¢ã€‚è‹¥å¾—åˆ°çš„æ•°å¤Ÿå‡ä¸€æ¬¡é™¤æ•°ï¼Œå½“å‰å•†ä½å°±å†™ 1ï¼Œå¦åˆ™å†™ 0ã€‚
     assign temp={remainder,q[count]};
-    assign r_bit=(temp>={1'b0,d});//½á¹ûµÄµ±Ç°Î»£¬temp¡İ³ıÊıdÔòÎª1£¬·ñÔò0
-    assign remainder_next=r_bit?(temp-{1'b0,d}):temp;//tempÕû³ıÁË³ıÊı¾Í¼õµô£¬tempÃ»µ½³ıÊı¾Í±£Áô
+    assign r_bit=(temp>={1'b0,d});//ç»“æœçš„å½“å‰ä½ï¼Œtempâ‰¥é™¤æ•°dåˆ™ä¸º1ï¼Œå¦åˆ™0
+    assign remainder_next=r_bit?(temp-{1'b0,d}):temp;// å¤Ÿå‡ä¸€æ¬¡é™¤æ•°å°±å–å·®å€¼ï¼Œå¦åˆ™ä¿ç•™å½“å‰å€¼ã€‚
  
     always@(posedge clk)
     if(reset)
@@ -49,7 +35,7 @@ input [31:0]quotient,divisor,output reg [31:0]result,remainder
     end
     else begin
     done<=0;
-        if(start&&(!busy))//¿ªÊ¼¼ÆËã£ºcount´Ó31¿ªÊ¼µİ¼õ£¬Ëø´æ±»³ıÊıºÍ³ıÊı£¬busyÉèÎª1£¬³õÊ¼ÓàÊıÎª0
+        if(start&&(!busy))//å¼€å§‹è®¡ç®—ï¼šcountä»31å¼€å§‹é€’å‡ï¼Œé”å­˜è¢«é™¤æ•°å’Œé™¤æ•°ï¼Œbusyè®¾ä¸º1ï¼Œåˆå§‹ä½™æ•°ä¸º0
         begin
             count<=5'd31;
             q<=quotient;
@@ -57,15 +43,15 @@ input [31:0]quotient,divisor,output reg [31:0]result,remainder
             busy<=1;
             remainder<=0;
         end
-        else if(busy)//ÕıÔÚ¼ÆËãÖĞµÄÃ¿Ò»ÅÄ£º¸üĞÂremainder,r_bit¶ÔÓ¦Î»Ğ´Èë½á¹û¼Ä´æÆ÷
+        else if(busy)//æ­£åœ¨è®¡ç®—ä¸­çš„æ¯ä¸€æ‹ï¼šæ›´æ–°remainder,r_bitå¯¹åº”ä½å†™å…¥ç»“æœå¯„å­˜å™¨
         begin
             remainder<=remainder_next[31:0];
             result[count]<=r_bit;
-            if(count!=0)//Èç¹ûÃ»ËãÍê£¬count¼ÌĞøµİ¼õ
+            if(count!=0)//å¦‚æœæ²¡ç®—å®Œï¼Œcountç»§ç»­é€’å‡
             begin
                 count<=count-1;
             end
-            else begin//ËãÍêÁË
+            else begin//ç®—å®Œäº†
             done<=1;
             busy<=0;
             end

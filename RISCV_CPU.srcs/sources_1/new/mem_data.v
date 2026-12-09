@@ -1,32 +1,16 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/10/28 10:04:57
-// Design Name: 
-// Module Name: mem_data
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
+// 创建时间 2026/10/28 10:04:57
+// 模块名称 mem_data
+// 版本 0.01，创建文件。
 
 module mem_data(
 input clk,write_en,input [31:0]addr,writedata,input [1:0]sdsrc,output [31:0]readdata
     );
-    reg [31:0]RAM[1023:0];//�����ڴ�4KB
+    reg [31:0]RAM[1023:0];//数据内存4KB
     initial RAM[0] = 32'd100;
     wire [31:0]ram_data;
     reg [3:0]byte_en;
+    // 例如 RAM[0] 原来是 0x11223344，向字节地址 1 写入 0xAA 后，这一项变成 0x1122AA44。
     assign ram_data=writedata<<{addr[1:0],3'b000};
     assign readdata=RAM[addr[31:2]];
     always@(*)
@@ -49,6 +33,7 @@ input clk,write_en,input [31:0]addr,writedata,input [1:0]sdsrc,output [31:0]read
                 byte_en=(addr[1:0]==2'b00)?4'b1111:4'b0000;
             default:byte_en=4'b0000;
         endcase
+    // byte_en 的四位分别控制四个字节，只有被选中的字节才会改写。
     always@(posedge clk)
         if(write_en)
             begin

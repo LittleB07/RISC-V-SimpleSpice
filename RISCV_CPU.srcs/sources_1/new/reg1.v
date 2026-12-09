@@ -1,25 +1,9 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/10/28 11:56:10
-// Design Name: 
-// Module Name: reg1
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
+// 创建时间 2026/10/28 11:56:10
+// 模块名称 reg1
+// 版本 0.01，创建文件。
 
-
+// 在时钟上升沿保存写入使能等单个位的控制信号。复位或清除时输出零，平时接收输入。
 module reg1(
 input clk,reset,flush,in,output reg out 
     );

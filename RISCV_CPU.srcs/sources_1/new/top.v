@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// FPGA top: shortest paths from a reset-latched source to a live-selected target.
+// 板级顶层，连接 CPU、存储器、开关、指示灯和数码管。
 module top #(parameter BOARD_INPUT = 1)(
     input clk,
     input reset,
@@ -15,17 +15,18 @@ module top #(parameter BOARD_INPUT = 1)(
     wire [1:0] sdsrc;
     wire ram_write_en = write_en && !reset;
 
-    // Capture the source while reset is held; the same switches can select a
-    // destination after reset without changing the running CPU's input.
+    // 按住复位时保存开关选中的起点。
+    // 松开复位后，可以用同一组开关选择要查看的终点。
     reg [4:0] sampled_n = 0;
     always @(posedge clk)
         if (reset) sampled_n <= sw[4:0];
 
-    // The C program reads the starting node from word address zero.
-    // BOARD_INPUT=0 lets older testbenches access the physical RAM[0].
+    // C 程序读取字节地址 0 获得起点编号。
+    // BOARD_INPUT 为 0 时，地址 0 直接读取 RAM[0]。
     assign readdata = (BOARD_INPUT && data_addr == 32'd0)
                     ? {25'b0, sampled_n} : ram_readdata;
 
+    // imem 按 pc 提供指令，dp 执行指令，dmem 按 data_addr 读写程序数据。
     mem_inst imem(.addr(pc), .inst(instr));
     datapath dp(.clk(clk), .reset(reset), .PCF(pc), .instr(instr),
                 .readdata_addr(data_addr), .writedata(writedata),
@@ -35,7 +36,7 @@ module top #(parameter BOARD_INPUT = 1)(
     reg [13:0] sum_value = 0;
     reg [31:0] path_distance [0:23];
     reg done = 0;
-    // A CPU-cycle timer and a 1-us timer (50 CPU clocks at 50 MHz).
+    // 分别累计 CPU 周期和微秒。按工程约束的 100 MHz 输入时钟，每 100 个周期为 1 微秒。
     reg [31:0] elapsed_cycles = 0;
     reg [6:0] microsecond_phase = 0;
     reg [15:0] elapsed_us = 0;
@@ -58,12 +59,14 @@ module top #(parameter BOARD_INPUT = 1)(
                 end else
                     microsecond_phase <= microsecond_phase + 1'b1;
             end
+            // CPU 把 24 个终点的距离写到字节地址 64 至 156。顶层同时保存这些数值，供数码管显示。
             if (ram_write_en) begin
                 if (data_addr[31:2] >= 30'd16 && data_addr[31:2] < 30'd40 &&
                     data_addr[1:0] == 2'b00 && sdsrc == 2'b10)
                     path_distance[data_addr[6:2] - 5'd16] <= writedata;
                 case (data_addr)
                     32'd8:  sum_value <= writedata[13:0];
+                    // 程序最后向地址 20 写入 0x600D，顶层据此点亮完成指示灯。
                     32'd20: if (writedata == 32'h0000600d) done <= 1;
                     default: ;
                 endcase
@@ -73,7 +76,7 @@ module top #(parameter BOARD_INPUT = 1)(
 
     assign led = done;
 
-    // 00 source, 01 distance to SW4:0, 10 microseconds, 11 sum.
+    // 开关的四种模式依次显示起点、终点距离、运行微秒数和距离总和。
     wire invalid_target = (sw[8:7] == 2'b01) && (sw[4:0] >= 5'd24);
     reg [13:0] shown;
     always @* begin
@@ -86,7 +89,7 @@ module top #(parameter BOARD_INPUT = 1)(
         endcase
     end
 
-    // 14-bit binary to four decimal digits, shift-and-add-3.
+    // 用移位加三法把 14 位二进制数转换成四位十进制数。
     reg [15:0] bcd, bcd_work;
     integer bit_index;
     always @* begin
@@ -136,6 +139,6 @@ module top #(parameter BOARD_INPUT = 1)(
             default: seg = 7'b1111111;
         endcase
     end
-    // Active-low decimal point on the rightmost digit signals completion.
+    // 完成状态由 led 输出。
     
 endmodule

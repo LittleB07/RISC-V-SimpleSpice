@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// Independent Floyd-Warshall reference checks all 24 Dijkstra distances.
+// 用 Floyd–Warshall 算出的参考距离，检查 CPU 上 Dijkstra 算出的 24 个距离。
 module tb_shortest_path;
     reg clk_raw = 0, reset = 1;
     reg [8:0] sw = 0;
@@ -17,7 +17,7 @@ module tb_shortest_path;
     localparam [31:0] INF = 32'h3fffffff;
 
     initial begin
-        // This oracle uses all-pairs Floyd-Warshall, not the CPU's Dijkstra.
+        // 先建立所有节点之间的距离表。
         for (i = 0; i < 24; i = i + 1)
             for (j = 0; j < 24; j = j + 1) begin
                 pattern = (i * 13 + j * 7 + (i ^ j) * 3) & 7;
@@ -58,7 +58,7 @@ module tb_shortest_path;
             repeat (3) @(posedge dut.clk);
             @(negedge dut.clk);
             reset = 0;
-            sw[6:0] = ~input_source; // Test input capture during reset.
+            sw[6:0] = ~input_source; // 改变开关，检查复位期间保存的起点能否保持。
             source = input_source;
             while (source >= 24) source = source - 24;
             cycles = 0;
@@ -80,6 +80,7 @@ module tb_shortest_path;
                 sw[8:7] = 2'b01;
                 sw[4:0] = v;
                 #1;
+                // 开关选出的终点同时决定显示哪一个距离。
                 if (dut.shown !== d || dut.path_distance[v] !== d) begin
                     failures = failures + 1;
                     $display("FAIL display input=%0d target=%0d expected=%0d shown=%0d",

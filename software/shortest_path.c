@@ -1,6 +1,6 @@
-// One workload: shortest paths from a switch-selected source in a 24-node map.
-// The graph is deterministic, connected, and generated at run time.
-// No division, remainder, library, or initialized data segment is required.
+// 根据开关选定的起点，计算到另外各个节点的最短距离。
+// 程序运行时按固定规则生成一张包含 24 个节点的连通图。
+// 程序使用整数加法、乘法和比较，不需要除法、取余、库函数或预置的数据段。
 typedef unsigned int u32;
 typedef unsigned short u16;
 
@@ -9,6 +9,7 @@ typedef unsigned short u16;
 
 int main(void) {
     volatile u32 *io = (volatile u32 *)0;
+    // 地址 0 存放复位时读取的开关值。
     u32 source = io[0];
     while (source >= NODES) source -= NODES;
 
@@ -32,6 +33,7 @@ int main(void) {
     }
 
     distance[source] = 0;
+    // 每轮选出尚未访问且距离起点最近的节点，再更新经过它能缩短的路径。
     for (u32 step = 0; step < NODES; ++step) {
         u32 best = INF;
         u32 current = NODES;
@@ -54,7 +56,7 @@ int main(void) {
     u32 digest = 0x12345678u;
     for (u32 v = 0; v < NODES; ++v) {
         u32 d = distance[v];
-        io[16u + v] = d; // Full answer: RAM words 16..39.
+        io[16u + v] = d; // 把 24 个终点的距离依次写入数据内存第 16 至 39 项。
         if (d != INF) {
             ++reachable;
             sum += d;
@@ -67,6 +69,6 @@ int main(void) {
     io[2] = sum;
     io[3] = maximum;
     io[4] = digest;
-    io[5] = 0x600du; // Last store: end of measured interval.
+    io[5] = 0x600du; // 最后写入完成标志，通知硬件停止计时。
     for (;;) { }
 }

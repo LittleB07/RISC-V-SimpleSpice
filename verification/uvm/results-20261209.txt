@@ -1,0 +1,115 @@
+本次预览版
+[CASE_FAIL] FMUL.S #153 PC=1c insn=1020f4d3 x1=00800000 x2=3f7fffff  write[4] expected PC=0000001c x9=00800000 actual PC=0000001c x9=00000000 write[5] expected PC=00000020 x4=00800000 actual PC=00000020 x4=00000000 write[6] expected PC=00000024 x7=00800000 actual PC=00000024 x7=00000000 final x4 expected=00800000 actual=00000000 final x7 expected=00800000 actual=00000000 final x9 expected=00800000 actual=00000000
+[CASE_FAIL] FMUL.S #162 PC=1c insn=102080d3 x1=80800000 x2=3f7fffff  write[4] expected PC=0000001c x1=80800000 actual PC=0000001c x1=80000000 write[5] expected PC=00000020 x4=80800000 actual PC=00000020 x4=80000000 write[6] expected PC=00000024 x7=80800000 actual PC=00000024 x7=80000000 final x1 expected=80800000 actual=80000000 final x4 expected=80800000 actual=80000000 final x7 expected=80800000 actual=80000000
+[CASE_FAIL] FMUL.S #165 PC=1c insn=1020f4d3 x1=80800001 x2=3f7fffff  write[5] expected PC=00000020 x4=80800000 actual PC=00000020 x4=80000000 write[6] expected PC=00000024 x7=80800000 actual PC=00000024 x7=80000000 final x4 expected=80800000 actual=80000000 final x7 expected=80800000 actual=80000000
+[INSTRUCTION] ADD cases=25 passed=25 failed=0
+[INSTRUCTION] ADDI cases=25 passed=25 failed=0
+[INSTRUCTION] AND cases=25 passed=25 failed=0
+[INSTRUCTION] ANDI cases=25 passed=25 failed=0
+[INSTRUCTION] AUIPC cases=25 passed=25 failed=0
+[INSTRUCTION] BEQ cases=25 passed=25 failed=0
+[INSTRUCTION] BGE cases=25 passed=25 failed=0
+[INSTRUCTION] BGEU cases=25 passed=25 failed=0
+[INSTRUCTION] BLT cases=25 passed=25 failed=0
+[INSTRUCTION] BLTU cases=25 passed=25 failed=0
+[INSTRUCTION] BNE cases=25 passed=25 failed=0
+[INSTRUCTION] DIV cases=25 passed=25 failed=0
+[INSTRUCTION] DIVU cases=25 passed=25 failed=0
+[INSTRUCTION] FADD.S cases=264 passed=264 failed=0
+[INSTRUCTION] FDIV.S cases=264 passed=264 failed=0
+[INSTRUCTION] FMUL.S cases=264 passed=261 failed=3
+[INSTRUCTION] FSUB.S cases=264 passed=264 failed=0
+[INSTRUCTION] JAL cases=25 passed=25 failed=0
+[INSTRUCTION] JALR cases=25 passed=25 failed=0
+[INSTRUCTION] LB cases=25 passed=25 failed=0
+[INSTRUCTION] LBU cases=25 passed=25 failed=0
+[INSTRUCTION] LH cases=25 passed=25 failed=0
+[INSTRUCTION] LHU cases=25 passed=25 failed=0
+[INSTRUCTION] LUI cases=25 passed=25 failed=0
+[INSTRUCTION] LW cases=25 passed=25 failed=0
+[INSTRUCTION] MUL cases=25 passed=25 failed=0
+[INSTRUCTION] MULH cases=25 passed=25 failed=0
+[INSTRUCTION] MULHSU cases=25 passed=25 failed=0
+[INSTRUCTION] MULHU cases=25 passed=25 failed=0
+[INSTRUCTION] OR cases=25 passed=25 failed=0
+[INSTRUCTION] ORI cases=25 passed=25 failed=0
+[INSTRUCTION] REM cases=25 passed=25 failed=0
+[INSTRUCTION] REMU cases=25 passed=25 failed=0
+[INSTRUCTION] SB cases=25 passed=25 failed=0
+[INSTRUCTION] SH cases=25 passed=25 failed=0
+[INSTRUCTION] SLL cases=25 passed=25 failed=0
+[INSTRUCTION] SLLI cases=25 passed=25 failed=0
+[INSTRUCTION] SLT cases=25 passed=25 failed=0
+[INSTRUCTION] SLTI cases=25 passed=25 failed=0
+[INSTRUCTION] SLTIU cases=25 passed=25 failed=0
+[INSTRUCTION] SLTU cases=25 passed=25 failed=0
+[INSTRUCTION] SRA cases=25 passed=25 failed=0
+[INSTRUCTION] SRAI cases=25 passed=25 failed=0
+[INSTRUCTION] SRL cases=25 passed=25 failed=0
+[INSTRUCTION] SRLI cases=25 passed=25 failed=0
+[INSTRUCTION] SUB cases=25 passed=25 failed=0
+[INSTRUCTION] SW cases=25 passed=25 failed=0
+[INSTRUCTION] XOR cases=25 passed=25 failed=0
+[INSTRUCTION] XORI cases=25 passed=25 failed=0
+[RESULT] types=49 cases=2181 passed=2178 failed=3
+UVM_FATAL :    0
+UVM_ERROR :    3
+
+浮点乘法独立复跑
+[CASE_FAIL] FMUL.S #153 PC=1c insn=1020f4d3 x1=00800000 x2=3f7fffff  write[4] expected PC=0000001c x9=00800000 actual PC=0000001c x9=00000000 write[5] expected PC=00000020 x4=00800000 actual PC=00000020 x4=00000000 write[6] expected PC=00000024 x7=00800000 actual PC=00000024 x7=00000000 final x4 expected=00800000 actual=00000000 final x7 expected=00800000 actual=00000000 final x9 expected=00800000 actual=00000000
+[CASE_FAIL] FMUL.S #162 PC=1c insn=102080d3 x1=80800000 x2=3f7fffff  write[4] expected PC=0000001c x1=80800000 actual PC=0000001c x1=80000000 write[5] expected PC=00000020 x4=80800000 actual PC=00000020 x4=80000000 write[6] expected PC=00000024 x7=80800000 actual PC=00000024 x7=80000000 final x1 expected=80800000 actual=80000000 final x4 expected=80800000 actual=80000000 final x7 expected=80800000 actual=80000000
+[CASE_FAIL] FMUL.S #165 PC=1c insn=1020f4d3 x1=80800001 x2=3f7fffff  write[5] expected PC=00000020 x4=80800000 actual PC=00000020 x4=80000000 write[6] expected PC=00000024 x7=80800000 actual PC=00000024 x7=80000000 final x4 expected=80800000 actual=80000000 final x7 expected=80800000 actual=80000000
+[INSTRUCTION] FMUL.S cases=264 passed=261 failed=3
+[RESULT] types=1 cases=264 passed=261 failed=3
+UVM_FATAL :    0
+UVM_ERROR :    3
+
+上游整数版本 3a97298
+[INSTRUCTION] ADD cases=25 passed=25 failed=0
+[INSTRUCTION] ADDI cases=25 passed=25 failed=0
+[INSTRUCTION] AND cases=25 passed=25 failed=0
+[INSTRUCTION] ANDI cases=25 passed=25 failed=0
+[INSTRUCTION] AUIPC cases=25 passed=25 failed=0
+[INSTRUCTION] BEQ cases=25 passed=25 failed=0
+[INSTRUCTION] BGE cases=25 passed=25 failed=0
+[INSTRUCTION] BGEU cases=25 passed=25 failed=0
+[INSTRUCTION] BLT cases=25 passed=25 failed=0
+[INSTRUCTION] BLTU cases=25 passed=25 failed=0
+[INSTRUCTION] BNE cases=25 passed=25 failed=0
+[INSTRUCTION] DIV cases=25 passed=25 failed=0
+[INSTRUCTION] DIVU cases=25 passed=25 failed=0
+[INSTRUCTION] JAL cases=25 passed=25 failed=0
+[INSTRUCTION] JALR cases=25 passed=25 failed=0
+[INSTRUCTION] LB cases=25 passed=25 failed=0
+[INSTRUCTION] LBU cases=25 passed=25 failed=0
+[INSTRUCTION] LH cases=25 passed=25 failed=0
+[INSTRUCTION] LHU cases=25 passed=25 failed=0
+[INSTRUCTION] LUI cases=25 passed=25 failed=0
+[INSTRUCTION] LW cases=25 passed=25 failed=0
+[INSTRUCTION] MUL cases=25 passed=25 failed=0
+[INSTRUCTION] MULH cases=25 passed=25 failed=0
+[INSTRUCTION] MULHSU cases=25 passed=25 failed=0
+[INSTRUCTION] MULHU cases=25 passed=25 failed=0
+[INSTRUCTION] OR cases=25 passed=25 failed=0
+[INSTRUCTION] ORI cases=25 passed=25 failed=0
+[INSTRUCTION] REM cases=25 passed=25 failed=0
+[INSTRUCTION] REMU cases=25 passed=25 failed=0
+[INSTRUCTION] SB cases=25 passed=25 failed=0
+[INSTRUCTION] SH cases=25 passed=25 failed=0
+[INSTRUCTION] SLL cases=25 passed=25 failed=0
+[INSTRUCTION] SLLI cases=25 passed=25 failed=0
+[INSTRUCTION] SLT cases=25 passed=25 failed=0
+[INSTRUCTION] SLTI cases=25 passed=25 failed=0
+[INSTRUCTION] SLTIU cases=25 passed=25 failed=0
+[INSTRUCTION] SLTU cases=25 passed=25 failed=0
+[INSTRUCTION] SRA cases=25 passed=25 failed=0
+[INSTRUCTION] SRAI cases=25 passed=25 failed=0
+[INSTRUCTION] SRL cases=25 passed=25 failed=0
+[INSTRUCTION] SRLI cases=25 passed=25 failed=0
+[INSTRUCTION] SUB cases=25 passed=25 failed=0
+[INSTRUCTION] SW cases=25 passed=25 failed=0
+[INSTRUCTION] XOR cases=25 passed=25 failed=0
+[INSTRUCTION] XORI cases=25 passed=25 failed=0
+[RESULT] types=45 cases=1125 passed=1125 failed=0
+UVM_FATAL :    0
+UVM_ERROR :    0

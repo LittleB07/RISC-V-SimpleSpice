@@ -1,30 +1,14 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/10/28 10:04:57
-// Design Name: 
-// Module Name: ALU
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
+// åˆ›å»ºæ—¶é—´ 2026/10/28 10:04:57
+// æ¨¡å—åç§° ALU
+// ç‰ˆæœ¬ 0.01ï¼Œåˆ›å»ºæ–‡ä»¶ã€‚
 
-
-module ALU(input clk,reset,output divwaitE,mulwaitE,
+// Aã€B æ˜¯ä¸¤ä¸ªæ“ä½œæ•°ï¼ŒALUcontrol é€‰æ‹©è¿ç®—ã€‚result é€åˆ°ä¸‹ä¸€çº§ï¼Œbranch_en å‘Šè¯‰æµæ°´çº¿åˆ†æ”¯æ¡ä»¶æ˜¯å¦æˆç«‹ã€‚
+module ALU(input clk,reset,output waitE,
 input [4:0]ALUcontrol,input [31:0]A,B,input [2:0]branch_src,output reg[31:0]result,output reg branch_en,input [31:0]branch_B
     );
+    wire mulwaitE,divwaitE,fpwaitE;
     wire signed [63:0]signed_A,signed_B,unsigned_A,unsigned_B;
-    wire [63:0]mul_ss,mul_uu,mul_su;
     wire [31:0]div_A,div_B,result_divide,remainder;
     wire sign_divide_en,divide_en,start,busy,done;
     reg divide_sign,remainder_sign;
@@ -32,60 +16,80 @@ input [4:0]ALUcontrol,input [31:0]A,B,input [2:0]branch_src,output reg[31:0]resu
     assign signed_B={{32{B[31]}},B};
     assign unsigned_A={32'b0,A};
     assign unsigned_B={32'b0,B};
-    assign mul_ss=signed_A*signed_B;
-    assign mul_uu=unsigned_A*unsigned_B;
-    assign mul_su=signed_A*unsigned_B;
     assign start = divide_en && !busy && !done;
-    
-    assign divwaitE=divide_en&&(!done);
-    assign sign_divide_en=(ALUcontrol==5'b01110)||(ALUcontrol==5'b10000);
-    assign divide_en=sign_divide_en||(ALUcontrol==5'b01111)||(ALUcontrol==5'b10001);
-    assign div_A=(sign_divide_en&&A[31])?-A:A;
-    assign div_B=(sign_divide_en&&B[31])?-B:B;
 
-    
+    // ================= æµ®ç‚¹è¿ç®—å•å…ƒï¼ˆFADD/FSUB/FMUL/FDIVï¼‰ =================
+    wire fp_add_en = (ALUcontrol == 5'b10010) || (ALUcontrol == 5'b10011);
+    wire fp_mul_en = (ALUcontrol == 5'b10100);
+    wire fp_div_en = (ALUcontrol == 5'b10101);
+    wire fp_en     = fp_add_en || fp_mul_en || fp_div_en;
 
-    divider d(clk,reset,start,busy,done,div_A,div_B,result_divide,remainder);
-    always@(*)
-    begin   
-        case(ALUcontrol)
-            5'b00000:result=A+B;//add
-            5'b00001:result=A-B;//sub
-            5'b00010:result=A&B;//and
-            5'b00011:result=A|B;//or
-            5'b00100:result=A^B;//xor
-            5'b00101:result=A<<B[4:0];//sllÂß¼­×óÒÆ
-            5'b00110:result=A>>B[4:0];//srlÂß¼­ÓÒÒÆ
-            5'b00111:result=$signed(A)>>>B[4:0];//sraËãÊõÓÒÒÆ
-            5'b01000:result=($signed(A)<$signed(B));//slt set less thanÈç¹ûĞ¡ÓÚÔòÖÃ1£¬·ñÔò0
-            5'b01001:result=A<B;//sltu set less than unsigned ÎŞ·ûºÅÊı±È½Ï£¬Èç¹ûĞ¡ÓÚÔòÖÃ1£¬·ñÔò0
-            5'b01010:result=mulresult[31:0];//mul³Ë·¨µÍÎ»
-            5'b01011:result=mulresult[63:32];//mulhÓĞ·ûºÅÊı³Ë·¨¸ßÎ»
-            5'b01100:result=mulresult[63:32];//mulhsuÓĞ·ûºÅÊıÓëÎŞ·ûºÅÊı³Ë·¨¸ßÎ»
-            5'b01101:result=mulresult[63:32];//mulhuÎŞ·ûºÅÊı³Ë·¨¸ßÎ»
-            5'b01110:result=divide_sign?-result_divide:result_divide;//divÓĞ·ûºÅÊı³ı·¨£¬¹æ¶¨Èç¹û³ıÊıÎª0£¬½á¹ûÎª-1
-            5'b01111:result=result_divide;//divuÎŞ·ûºÅÊı³ı·¨
-            5'b10000:result=remainder_sign?-remainder:remainder;//remÓĞ·ûºÅÊıÈ¡Óà£¬Èç¹ûB=0Ôò½á¹ûÎªA
-            5'b10001:result=remainder;//remuÎŞ·ûºÅÊıÈ¡Óà
-            default:result=32'b0;
-        endcase
-    end
+    wire fp_add_busy, fp_add_done;
+    wire fp_mul_busy, fp_mul_done;
+    wire fp_div_busy, fp_div_done;
+    wire [31:0] fp_add_out, fp_mul_out, fp_div_out;
 
-wire a_signed = (ALUcontrol == 5'b01011) ||   // MULH
-                (ALUcontrol == 5'b01100);     // MULHSU
-wire b_signed = (ALUcontrol == 5'b01011);     // MULH
-//³Ë·¨·Ö½â³ÉÁ½ÅÄ£¬½«Á½¸ö²Ù×÷Êı·Ö½â³É¸ß16Î»ºÍµÍ16Î»£¬µÚÒ»ÅÄ·Ö±ğÏà³Ë²¢ÔİÍ£ºóĞøÖ¸Áî£¬µÚ¶şÅÄ»Ö¸´£¬¸ømul_result¶àÒ»¸öÖÜÆÚµÄÊ±¼ä£¬
-wire signed [16:0] a_lo = {1'b0, A[15:0]};
-wire signed [16:0] b_lo = {1'b0, B[15:0]};
-wire signed [16:0] a_hi = {a_signed && A[31], A[31:16]};
-wire signed [16:0] b_hi = {b_signed && B[31], B[31:16]};
+    wire fp_add_start = fp_add_en && !fp_add_busy && !fp_add_done;
+    wire fp_mul_start = fp_mul_en && !fp_mul_busy && !fp_mul_done;
+    wire fp_div_start = fp_div_en && !fp_div_busy && !fp_div_done;
 
-reg signed [33:0] p_ll, p_hl, p_lh, p_hh;
-    wire is_mul;//ÅĞ¶ÏÊÇ·ñÊÇ³Ë·¨Ö¸Áî
+    wire fp_done = (fp_add_en && fp_add_done)
+                || (fp_mul_en && fp_mul_done)
+                || (fp_div_en && fp_div_done);
+    assign fpwaitE = fp_en && !fp_done;
+
+    fp_addsub u_fp_addsub(
+        .clk    (clk),
+        .reset  (reset),
+        .start  (fp_add_start),
+        .busy   (fp_add_busy),
+        .done   (fp_add_done),
+        .a      (A),
+        .b      (branch_B),
+        .is_sub (ALUcontrol == 5'b10011),
+        .out    (fp_add_out)
+    );
+
+    fp_mul u_fp_mul(
+        .clk   (clk),
+        .reset (reset),
+        .start (fp_mul_start),
+        .busy  (fp_mul_busy),
+        .done  (fp_mul_done),
+        .a     (A),
+        .b     (branch_B),
+        .out   (fp_mul_out)
+    );
+
+    fp_div u_fp_div(
+        .clk   (clk),
+        .reset (reset),
+        .start (fp_div_start),
+        .busy  (fp_div_busy),
+        .done  (fp_div_done),
+        .a     (A),
+        .b     (branch_B),
+        .out   (fp_div_out)
+    );
+    // ======================================================================
+
+
+    // =============================ä¹˜æ³•è¿ç®—å•å…ƒ==============================
+    wire a_signed = (ALUcontrol == 5'b01011) ||   // MULH æŠŠç¬¬ä¸€ä¸ªæ“ä½œæ•°å½“ä½œæœ‰ç¬¦å·æ•°ã€‚
+                    (ALUcontrol == 5'b01100);     // MULHSU ä¹ŸæŠŠç¬¬ä¸€ä¸ªæ“ä½œæ•°å½“ä½œæœ‰ç¬¦å·æ•°ã€‚
+    wire b_signed = (ALUcontrol == 5'b01011);     // ä¸‰æ¡å–é«˜ä½çš„ä¹˜æ³•ä¸­ï¼Œåªæœ‰ MULH æŠŠç¬¬äºŒä¸ªæ“ä½œæ•°å½“ä½œæœ‰ç¬¦å·æ•°ã€‚
+    // ä¸¤ä¸ªæ“ä½œæ•°å„åˆ†æˆé«˜ã€ä½ä¸¤åŠï¼Œç¬¬ä¸€å‘¨æœŸä¿å­˜å››ä¸ªéƒ¨åˆ†ç§¯ï¼Œç¬¬äºŒå‘¨æœŸç»„åˆå‡ºç»“æœã€‚
+    wire signed [16:0] a_lo = {1'b0, A[15:0]};
+    wire signed [16:0] b_lo = {1'b0, B[15:0]};
+    wire signed [16:0] a_hi = {a_signed && A[31], A[31:16]};
+    wire signed [16:0] b_hi = {b_signed && B[31], B[31:16]};
+
+    reg signed [33:0] p_ll, p_hl, p_lh, p_hh;
+    wire is_mul;//åˆ¤æ–­æ˜¯å¦æ˜¯ä¹˜æ³•æŒ‡ä»¤
     assign is_mul=(ALUcontrol==5'b01010)||(ALUcontrol==5'b01011)||(ALUcontrol==5'b01100)||(ALUcontrol==5'b01101);
     reg  mul_ready;//
-    wire mul_start = is_mul && !mul_ready;//³Ë·¨¼ÆËãµÚÒ»ÅÄÎª1
-    assign mulwaitE  = mul_start;//³Ë·¨¼ÆËãµÚÒ»ÅÄ£¬ÔİÍ£ºóĞøÖ¸Áî
+    wire mul_start = is_mul && !mul_ready;//ä¹˜æ³•è®¡ç®—ç¬¬ä¸€æ‹ä¸º1
+    assign mulwaitE  = mul_start;//ä¹˜æ³•è®¡ç®—ç¬¬ä¸€æ‹ï¼Œæš‚åœåç»­æŒ‡ä»¤
     wire [65:0]mulresult;
     always @(posedge clk) begin
         if (reset)
@@ -93,43 +97,86 @@ reg signed [33:0] p_ll, p_hl, p_lh, p_hh;
         else
         mul_ready <= mul_start;
     end
-//resetÊ±£¬mul_ready=0,mul_start=0
-//is_mul=1Ê±£¬mul_start=1,mul_ready=0£¬´ËÊ±ÔİÍ£
-//ÏÂÒ»ÅÄ£¬mul_ready=1,´ËÊ±mul_start=0£¬¼ÌĞø
-//ÔÙÏÂÒ»ÅÄ£¬mul_ready=0,mul_start=0,µÈ´ıÏÂÒ»¸ö
-always @(posedge clk) begin
-    if (mul_start) begin
-        p_ll <= a_lo * b_lo;
-        p_hl <= a_hi * b_lo;
-        p_lh <= a_lo * b_hi;
-        p_hh <= a_hi * b_hi;
+    //resetæ—¶ï¼Œmul_ready=0,mul_start=0
+    //is_mul=1æ—¶ï¼Œmul_start=1,mul_ready=0ï¼Œæ­¤æ—¶æš‚åœ
+    //ä¸‹ä¸€æ‹ï¼Œmul_ready=1,æ­¤æ—¶mul_start=0ï¼Œç»§ç»­
+    //å†ä¸‹ä¸€æ‹ï¼Œmul_ready=0,mul_start=0,ç­‰å¾…ä¸‹ä¸€ä¸ª
+    always @(posedge clk) begin
+        if (mul_start) begin
+            p_ll <= a_lo * b_lo;
+            p_hl <= a_hi * b_lo;
+            p_lh <= a_lo * b_hi;
+            p_hh <= a_hi * b_hi;
+        end
     end
-   
-end
-assign mulresult = {30'b0, p_ll}
+// ä½åŠä¹˜ä½åŠç›´æ¥ç›¸åŠ ï¼Œä¸¤ä¸ªäº¤å‰é¡¹å·¦ç§» 16 ä½ï¼Œé«˜åŠä¹˜é«˜åŠå·¦ç§» 32 ä½ã€‚
+    assign mulresult = {30'b0, p_ll}
                  + ({{30{p_hl[33]}}, p_hl} << 16)
                  + ({{30{p_lh[33]}}, p_lh} << 16)
                  + ({{30{p_hh[33]}}, p_hh} << 32);
-//´¦Àí·ÖÖ§Ö¸ÁîÅĞ¶Ï
+    //======================================================================
+
+    // =============================é™¤æ³•è¿ç®—å•å…ƒ=============================
+    // inté™¤æ³•å™¨çš„å®ç°
+    assign divwaitE=divide_en&&(!done);
+    assign sign_divide_en=(ALUcontrol==5'b01110)||(ALUcontrol==5'b10000);
+    assign divide_en=sign_divide_en||(ALUcontrol==5'b01111)||(ALUcontrol==5'b10001);
+    assign div_A=(sign_divide_en&&A[31])?-A:A;
+    assign div_B=(sign_divide_en&&B[31])?-B:B;
+    divider d(clk,reset,start,busy,done,div_A,div_B,result_divide,remainder);
+    //å¤„ç†é™¤æ³•çš„ç¬¦å·é—®é¢˜
+    always@(posedge clk)//ä½¿ç”¨åŸå§‹ABåœ¨é™¤æ³•å™¨é”å­˜æ“ä½œæ•°æ—¶å–ç¬¦å·
+        if(reset)begin
+            divide_sign<=0;
+            remainder_sign<=0;
+        end else if(start)begin
+            divide_sign<=sign_divide_en&&(A[31]^B[31])&&(B!=0);
+            remainder_sign<=sign_divide_en&&A[31];
+        end
+    //======================================================================
+
+    assign waitE = mulwaitE || divwaitE || fpwaitE;// åªè¦æœ‰ä¸€ä¸ªè¿ç®—å•å…ƒå¿™ï¼Œå°±æš‚åœæµæ°´çº¿ã€‚
+//å¤„ç†ALUè¿ç®—
+    always@(*)
+    begin   
+        case(ALUcontrol)
+            5'b00000:result=A+B;// ADD ä¸¤ä¸ªå¯„å­˜å™¨ç›¸åŠ 
+            5'b00001:result=A-B;// SUB ä¸¤ä¸ªå¯„å­˜å™¨ç›¸å‡
+            5'b00010:result=A&B;// AND æŒ‰ä½ä¸
+            5'b00011:result=A|B;// OR æŒ‰ä½æˆ–
+            5'b00100:result=A^B;// XOR æŒ‰ä½å¼‚æˆ–
+            // ä¾‹å¦‚æŠŠ 0x80000000 å³ç§»ä¸€ä½ï¼Œé€»è¾‘å³ç§»å¾—åˆ° 0x40000000ï¼Œç®—æœ¯å³ç§»å¾—åˆ° 0xC0000000ã€‚
+            5'b00101:result=A<<B[4:0];//sllé€»è¾‘å·¦ç§»
+            5'b00110:result=A>>B[4:0];//srlé€»è¾‘å³ç§»
+            5'b00111:result=$signed(A)>>>B[4:0];//sraç®—æœ¯å³ç§»
+            5'b01000:result=($signed(A)<$signed(B));// SLT æŒ‰æœ‰ç¬¦å·æ•°æ¯”è¾ƒï¼Œå°äºæ—¶è¾“å‡º 1ã€‚
+            5'b01001:result=A<B;// SLTU æŒ‰æ— ç¬¦å·æ•°æ¯”è¾ƒï¼Œå°äºæ—¶è¾“å‡º 1ã€‚
+            5'b01010:result=mulresult[31:0];//mulä¹˜æ³•ä½ä½
+            5'b01011:result=mulresult[63:32];//mulhæœ‰ç¬¦å·æ•°ä¹˜æ³•é«˜ä½
+            5'b01100:result=mulresult[63:32];//mulhsuæœ‰ç¬¦å·æ•°ä¸æ— ç¬¦å·æ•°ä¹˜æ³•é«˜ä½
+            5'b01101:result=mulresult[63:32];//mulhuæ— ç¬¦å·æ•°ä¹˜æ³•é«˜ä½
+            5'b01110:result=divide_sign?-result_divide:result_divide;//divæœ‰ç¬¦å·æ•°é™¤æ³•ï¼Œè§„å®šå¦‚æœé™¤æ•°ä¸º0ï¼Œç»“æœä¸º-1
+            5'b01111:result=result_divide;//divuæ— ç¬¦å·æ•°é™¤æ³•
+            5'b10000:result=remainder_sign?-remainder:remainder;//remæœ‰ç¬¦å·æ•°å–ä½™ï¼Œå¦‚æœB=0åˆ™ç»“æœä¸ºA
+            5'b10001:result=remainder;//remuæ— ç¬¦å·æ•°å–ä½™
+            5'b10010: result = fp_add_out;//æµ®ç‚¹åŠ æ³•                                 
+            5'b10011: result = fp_add_out;//æµ®ç‚¹å‡æ³•                                 
+            5'b10100: result = fp_mul_out;//æµ®ç‚¹ä¹˜æ³•                                 
+            5'b10101: result = fp_div_out;//æµ®ç‚¹é™¤æ³•
+            default:result=32'b0;
+        endcase
+    end
+
+//å¤„ç†åˆ†æ”¯æŒ‡ä»¤åˆ¤æ–­
     always @* begin
     case (branch_src)
-        3'b000: branch_en=(A == branch_B);                  // BEQ
-        3'b001: branch_en=(A != branch_B);                  // BNE
-        3'b100: branch_en=($signed(A) < $signed(branch_B)); // BLT
-        3'b101: branch_en=($signed(A) >= $signed(branch_B));// BGE
-        3'b110: branch_en=(A < branch_B);                   // BLTU
-        3'b111: branch_en=(A >= branch_B);                  // BGEU
+        3'b000: branch_en=(A == branch_B);                  // BEQ ç›¸ç­‰æ—¶è·³è½¬
+        3'b001: branch_en=(A != branch_B);                  // BNE ä¸ç›¸ç­‰æ—¶è·³è½¬
+        3'b100: branch_en=($signed(A) < $signed(branch_B)); // BLT æŒ‰æœ‰ç¬¦å·æ•°æ¯”è¾ƒï¼Œå°äºæ—¶è·³è½¬
+        3'b101: branch_en=($signed(A) >= $signed(branch_B));// BGE æŒ‰æœ‰ç¬¦å·æ•°æ¯”è¾ƒï¼Œå¤§äºç­‰äºæ—¶è·³è½¬
+        3'b110: branch_en=(A < branch_B);                   // BLTU æŒ‰æ— ç¬¦å·æ•°æ¯”è¾ƒï¼Œå°äºæ—¶è·³è½¬
+        3'b111: branch_en=(A >= branch_B);                  // BGEU æŒ‰æ— ç¬¦å·æ•°æ¯”è¾ƒï¼Œå¤§äºç­‰äºæ—¶è·³è½¬
         default: branch_en= 1'b0;
     endcase
-    end
-//´¦Àí³ı·¨µÄ·ûºÅÎÊÌâ
-    always@(posedge clk)//Ê¹ÓÃÔ­Ê¼ABÔÚ³ı·¨Æ÷Ëø´æ²Ù×÷ÊıÊ±È¡·ûºÅ
-    if(reset)begin
-    divide_sign<=0;
-    remainder_sign<=0;
-    end
-    else if(start)begin
-    divide_sign<=sign_divide_en&&(A[31]^B[31])&&(B!=0);
-    remainder_sign<=sign_divide_en&&A[31];
     end
 endmodule

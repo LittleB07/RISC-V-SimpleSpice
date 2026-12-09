@@ -1,33 +1,26 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/10/28 11:35:11
-// Design Name: 
-// Module Name: reg_file
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
+// åˆ›å»ºæ—¶é—´ 2026/10/28 11:35:11
+// æ¨¡å—åç§° reg_file
+// ç‰ˆæœ¬ 0.01ï¼Œåˆ›å»ºæ–‡ä»¶ã€‚
 
 module reg_file(
 input clk,write_en3,input[4:0]A1,A2,A3,input [31:0]writedata3,output[31:0]readdata1,readdata2 
     );
-    //32¸ö¼Ä´æÆ÷£¬Ã¿¸ö32Î»
-    //A1A2ÊÇÁ½¸ö¶ÁµØÖ·¶Ë¿Ú£¬A3ÊÇĞ´µØÖ·¶Ë¿Ú
+    //A1A2æ˜¯ä¸¤ä¸ªè¯»åœ°å€ç«¯å£ï¼ŒA3æ˜¯å†™åœ°å€ç«¯å£
     reg [31:0]RAM[31:0];
-    assign readdata1=(A1==5'b0)?31'b0:RAM[A1];
-    assign readdata2=(A2==5'b0)?31'b0:RAM[A2];
-    always@(negedge clk)//Ç°°ëÖÜÆÚ£¨½áÊøÊ±£©Ğ´£¬ºó°ëÖÜÆÚ½áÊøÊ±ÏÂÒ»¼¶Á÷Ë®Ïß¼Ä´æÆ÷¶Á£¬±ÜÃâÍ¬Ê±¶ÁĞ´µ¼ÖÂ¶Á³ö¾ÉÖµ
-    if(write_en3)RAM[A3]<=writedata3;
+
+    //assign readdata1=(A1==5'b0)?31'b0:RAM[A1];
+    //assign readdata2=(A2==5'b0)?31'b0:RAM[A2];
+    //always@(negedge clk)//å‰åŠå‘¨æœŸï¼ˆç»“æŸæ—¶ï¼‰å†™ï¼ŒååŠå‘¨æœŸç»“æŸæ—¶ä¸‹ä¸€çº§æµæ°´çº¿å¯„å­˜å™¨è¯»ï¼Œé¿å…åŒæ—¶è¯»å†™å¯¼è‡´è¯»å‡ºæ—§å€¼
+    //if(write_en3)RAM[A3]<=writedata3;
+
+    always @(posedge clk)
+        if (write_en3 && A3 != 5'd0) RAM[A3] <= writedata3;
+
+    //åŒæ‹è¯»å†™æ—¶ç›´æ¥æ—è·¯åˆšå†™å…¥çš„å€¼
+    assign readdata1 = (A1 == 5'd0) ? 32'b0 :
+                   (write_en3 && (A1 == A3)) ? writedata3 : RAM[A1];
+    assign readdata2 = (A2 == 5'd0) ? 32'b0 :
+                   (write_en3 && (A2 == A3)) ? writedata3 : RAM[A2];
+
 endmodule

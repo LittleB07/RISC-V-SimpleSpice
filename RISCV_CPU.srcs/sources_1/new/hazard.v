@@ -1,49 +1,34 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/10/28 10:04:57
-// Design Name: 
-// Module Name: hazard
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
+// åˆ›å»ºæ—¶é—´ 2026/10/28 10:04:57
+// æ¨¡å—åç§° hazard
+// ç‰ˆæœ¬ 0.01ï¼Œåˆ›å»ºæ–‡ä»¶ã€‚
 
-
+// stall è®©æµæ°´çº§ä¿æŒåŸå€¼ï¼Œflush æ¸…é™¤è¿›å…¥ä¸‹ä¸€çº§çš„æŒ‡ä»¤æˆ–æ§åˆ¶ä¿¡å·ã€‚
 module hazard(
-input [4:0]Rs1D,Rs2D,Rs1E,Rs2E,RdE,input PCsrcE,divwaitE,mulwaitE,input[1:0]resultsrcE,input [4:0]RdM,RdW,input regwriteM,regwriteW,
+input [4:0]Rs1D,Rs2D,Rs1E,Rs2E,RdE,input PCsrcE,waitE,input[1:0]resultsrcE,input [4:0]RdM,RdW,input regwriteM,regwriteW,
 output stallF,stallD,stallE,flushD,flushE,output reg[1:0]forwardAE,forwardBE
     );
-    //1.µİ½ø£¨Ç°À¡£©
+    // è®¡ç®—ä¸¤ä¸ªæ“ä½œæ•°çš„å‰é€’æ¥æºã€‚
     always@(*)begin
             if(((Rs1E==RdM)&regwriteM)&(Rs1E!=0)) forwardAE=2'b10;
-            //M½×¶ÎÖ¸Áî£¨ĞèÒªĞ´¼Ä´æÆ÷£©µÄRdÓëµ±Ç°ÔÚE½×¶ÎµÄÖ¸ÁîµÄRs1ÏàÍ¬£¬ÔòÊ¹srcAE=ALUresultM¼´M½×¶ÎÖ¸Áî¼ÆËã½á¹ûÖ±½ÓËÍµ½srcAE£¨Í¬Ê±·¢ÉúÔò·Ã´æ½×¶ÎÓÅÏÈ£©
+            // æºå¯„å­˜å™¨åŒ¹é… M çº§çš„å†™å›ç›®æ ‡æ—¶ï¼Œä¼˜å…ˆå– M çº§çš„ç»“æœã€‚
             else if(((Rs1E==RdW)&regwriteW)&(Rs1E!=0)) forwardAE=2'b01;
-            //W½×¶ÎÖ¸Áî£¨ĞèÒªĞ´¼Ä´æÆ÷£©µÄRdÓëµ±Ç°ÔÚE½×¶ÎµÄÖ¸ÁîµÄRs1ÏàÍ¬£¬ÔòÊ¹srcAE=resultW¼´×¼±¸Ğ´»Ø¼Ä´æÆ÷µÄÊı¾İÖ±½ÓËÍµ½srcAE
+            //Wé˜¶æ®µæŒ‡ä»¤ï¼ˆéœ€è¦å†™å¯„å­˜å™¨ï¼‰çš„Rdä¸å½“å‰åœ¨Eé˜¶æ®µçš„æŒ‡ä»¤çš„Rs1ç›¸åŒï¼Œåˆ™ä½¿srcAE=resultWå³å‡†å¤‡å†™å›å¯„å­˜å™¨çš„æ•°æ®ç›´æ¥é€åˆ°srcAE
             else forwardAE=2'b00;
-            //Rs2E¶ÔÓ¦srcBE£¬¹æÔòÍ¬ÉÏ
+            //Rs2Eå¯¹åº”srcBEï¼Œè§„åˆ™åŒä¸Š
             if(((Rs2E==RdM)&regwriteM)&(Rs2E!=0)) forwardBE=2'b10;
             else if(((Rs2E==RdW)&regwriteW)&(Rs2E!=0)) forwardBE=2'b01;
             else forwardBE=2'b00;end
-    //2.Í£¶Ù£¨lwÖ¸ÁîÖ±µ½M½×¶Î½áÊø²ÅÍê³ÉÊı¾İ¶ÁÈ¡£¬µ«ÏÂÒ»ÌõÖ¸ÁîÔÚÍ¬Ò»¸öÖÜÆÚ£¨ÔÚE½×¶Î£©¿ªÊ¼Ê±¾ÍÒªÓÃ£©
+    // æ£€æµ‹è¯»å–å†…å­˜ä¹‹åç´§è·Ÿä½¿ç”¨ç»“æœçš„æŒ‡ä»¤ã€‚
     wire loaduse;
+    // ä¾‹å¦‚ LW x1, 0(x2) åé¢ç´§è·Ÿ ADD x3, x1, x4ã€‚ADD éœ€è¦çš„ x1 å°šæœªä»å†…å­˜è¯»å‡ºï¼Œå› æ­¤ç­‰å¾…ä¸€ä¸ªå‘¨æœŸã€‚
     assign loaduse=(resultsrcE==2'b01)&((Rs1D==RdE)|(Rs2D==RdE))&(RdE!=0);
-    //Ö»ÓĞlwÖ¸ÁîµÄresultsrcE=2'b01,ÓÉ´ËÅĞ¶ÏlwÖ¸Áî;´¦ÓÚE½×¶ÎµÄlwÖ¸Áî½«Òª°Ñ¶ÁÈ¡µÄÊı¾İĞ´ÈëµÄÄ¿±ê¼Ä´æÆ÷£¨·Ç0£©Óë´¦ÓÚD½×¶ÎµÄÏÂÒ»ÌõÖ¸ÁîµÄÒ»¸öÔ´¼Ä´æÆ÷ÏàÍ¬
-    //Í£¶ÙÌõ¼ş£ºlwµÈ´ı»ò³Ë³ı·¨µÈ´ı£¬ÆäÖĞlwµÈ´ıÖ»ĞèÒªFDÍ£¶Ù£¬³Ë³ı·¨µÈ´ıĞèÒªFDE¶¼Í£¶Ù
-    assign stallF=loaduse||divwaitE||mulwaitE;
-    assign stallD=loaduse||divwaitE||mulwaitE;
-    assign stallE=divwaitE||mulwaitE;
-    //Èç¹ûE½×¶ÎÖ¸ÁîĞèÒªÌø×ª£¬ÔòDE¶¼Ë¢ĞÂ£¬Èç¹ûlw´¥·¢Í£¶Ù£¬ÔòÖ»ĞèÒªEË¢ĞÂ
+    // å…¨éƒ¨è¯»å–å†…å­˜æŒ‡ä»¤çš„ resultsrcE éƒ½æ˜¯ 01ã€‚
+    // ç­‰å¾…è¯»å–æ•°æ®æ—¶æš‚åœ Fã€Dï¼Œç­‰å¾…è¿ç®—å•å…ƒæ—¶æš‚åœ Fã€Dã€Eã€‚
+    assign stallF=loaduse||waitE;
+    assign stallD=loaduse||waitE;
+    assign stallE=waitE;
+    //å¦‚æœEé˜¶æ®µæŒ‡ä»¤éœ€è¦è·³è½¬ï¼Œåˆ™DEéƒ½åˆ·æ–°ï¼Œå¦‚æœlwè§¦å‘åœé¡¿ï¼Œåˆ™åªéœ€è¦Eåˆ·æ–°
     assign flushD=PCsrcE;
     assign flushE=loaduse||PCsrcE;
 endmodule
