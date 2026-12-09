@@ -1,0 +1,44 @@
+****************************************
+Report : qor
+Design : datapath
+Version: N-2017.12-SP2
+Date   : Wed Dec  9 22:37:19 2026
+****************************************
+
+  Timing Path Group 'clk' (max_delay/setup)
+  ---------------------------------------------
+  Levels of Logic:                           72
+  Critical Path Length:                    4.00
+  Critical Path Slack:                     5.77
+  Total Negative Slack:                    0.00
+  No. of Violating Paths:                     0
+  ---------------------------------------------
+
+  Timing Path Group 'clk' (min_delay/hold)
+  ---------------------------------------------
+  Levels of Logic:                            2
+  Critical Path Length:                    0.10
+  Critical Path Slack:                    -0.10
+  Total Negative Slack:                 -447.52
+  No. of Violating Paths:                  6192
+  ---------------------------------------------
+
+  Cell Count
+  ---------------------------------------------
+  Hierarchical Cell Count:                   60
+  Hierarchical Port Count:                 3115
+  Leaf Cell Count:                        28934
+  ---------------------------------------------
+
+  Area
+  ---------------------------------------------
+  Net Interconnect area:                   0.00
+  Total cell area:                    105369.20
+  Design Area:                        105369.20
+  ---------------------------------------------
+
+  Design Rule Violations
+  ---------------------------------------------
+  Total No. of Pins in Design:           111756
+  Total DRC Cost:                          0.00
+  ---------------------------------------------

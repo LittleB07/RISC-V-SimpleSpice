@@ -1,0 +1,61 @@
+****************************************
+Report : qor
+Design : datapath
+Version: N-2017.09-SP4
+Date   : Wed Dec  9 22:22:24 2026
+****************************************
+
+
+  Timing Path Group 'clk'
+  -----------------------------------
+  Levels of Logic:              69.00
+  Critical Path Length:          6.46
+  Critical Path Slack:           3.27
+  Critical Path Clk Period:     10.00
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:         -0.04
+  Total Hold Violation:        -12.91
+  No. of Hold Violations:     2841.00
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:         60
+  Hierarchical Port Count:       3115
+  Leaf Cell Count:              28934
+  Buf/Inv Cell Count:            3115
+  Buf Cell Count:                1341
+  Inv Cell Count:                1774
+  CT Buf/Inv Cell Count:            0
+  Combinational Cell Count:     22579
+  Sequential Cell Count:         6355
+  Macro Count:                      0
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:    59418.359835
+  Noncombinational Area: 45952.558774
+  Buf/Inv Area:           3861.720150
+  Total Buffer Area:          1940.04
+  Total Inverter Area:        1921.68
+  Macro/Black Box Area:      0.000000
+  Net Area:                  0.000000
+  -----------------------------------
+  Cell Area:            105370.918609
+  Design Area:          105370.918609
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:         29834
+  Nets With Violations:             3
+  Max Trans Violations:             3
+  Max Cap Violations:               0
+  -----------------------------------
+
+  Design  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+  Design (Hold)  WNS: 0.04  TNS: 12.91  Number of Violating Paths: 2841
