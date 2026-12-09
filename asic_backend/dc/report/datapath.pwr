@@ -1,0 +1,89 @@
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : datapath
+Version: N-2017.09-SP4
+Date   : Wed Dec  9 22:22:27 2026
+****************************************
+
+Library(s) Used:
+
+    scc65nll_hs_rvt_tt_v1p2_25c_basic (File: /net/fdme-linux3/export/ASIC/asic01/cpu_dc/lib/scc65nll_hs_rvt_tt_v1p2_25c_basic.db)
+
+Operating Conditions: tt_v1p2_25c   Library: scc65nll_hs_rvt_tt_v1p2_25c_basic
+Wire Load Model Mode: top
+
+Global Operating Voltage = 1.2
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000pf
+    Time Units = 1ns
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1uW
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+datapath                               8.38e-02    6.825    5.553    6.914 100.0
+  h (hazard)                           2.95e-04 3.40e-04 2.49e-03 6.38e-04   0.0
+  resultmux (mux4)                     1.06e-03 3.06e-04 8.57e-03 1.37e-03   0.0
+  PCtargetMW (reg32_0)                 6.63e-04 3.59e-02 1.73e-02 3.65e-02   0.5
+  PCplus4MW (reg32_1)                  3.66e-04 3.45e-02 1.73e-02 3.48e-02   0.5
+  RdMW (reg5_0)                        1.77e-04 5.52e-03 2.65e-03 5.70e-03   0.1
+  readdataMW (reg32_2)                 7.26e-04 3.61e-02 1.76e-02 3.68e-02   0.5
+  ALUresultMW (reg32_3)                3.76e-04 3.45e-02 1.73e-02 3.49e-02   0.5
+  resultsrcMW (reg2_0)                 6.59e-06 2.13e-03 1.06e-03 2.14e-03   0.0
+  regwriteMW (reg1_0)                  1.03e-05 1.07e-03 5.29e-04 1.08e-03   0.0
+  rdcon (readdata_control)             8.21e-04 9.48e-04 7.76e-03 1.78e-03   0.0
+  PCtargetEM (reg32_4)                 9.72e-04 3.61e-02 1.73e-02 3.71e-02   0.5
+  PCplus4EM (reg32_5)                  5.17e-04 3.45e-02 1.73e-02 3.51e-02   0.5
+  RdEM (reg5_1)                        1.51e-04 5.55e-03 2.64e-03 5.70e-03   0.1
+  writedataEM (reg32_6)                1.89e-03 4.91e-02 2.36e-02 5.10e-02   0.7
+  ALUresultEM (reg32_7)                4.11e-03 4.87e-02 2.37e-02 5.29e-02   0.8
+  sdsrcEM (reg2_1)                     3.38e-06 3.04e-03 1.45e-03 3.04e-03   0.0
+  rdsrcEM (reg3)                       1.23e-06 3.17e-03 1.59e-03 3.17e-03   0.0
+  memwriteEM (reg1_1)                  1.13e-05 1.52e-03 7.26e-04 1.53e-03   0.0
+  resultsrcEM (reg2_2)                 1.17e-05 2.13e-03 1.06e-03 2.14e-03   0.0
+  regwriteEM (reg1_2)                  5.10e-06 1.07e-03 5.29e-04 1.08e-03   0.0
+  alu (ALU)                            1.34e-02    0.988    1.306    1.003  14.5
+    d (divider)                        1.13e-04    0.143    0.102    0.143   2.1
+    u_fp_div (fp_div)                  3.45e-04    0.210    0.159    0.211   3.0
+      u_round (fp_round_pack_0)        2.70e-07 2.28e-07 4.45e-03 4.95e-06   0.0
+    u_fp_mul (fp_mul)                  2.66e-04    0.243    0.293    0.244   3.5
+      u_round (fp_round_pack_1)           0.000    0.000 4.39e-03 4.39e-06   0.0
+    u_fp_addsub (fp_addsub)            2.49e-04    0.240    0.219    0.240   3.5
+      u_round (fp_round_pack_2)           0.000    0.000 4.39e-03 4.39e-06   0.0
+  fwdBDE (reg2_stall_0)                1.29e-06 2.12e-03 1.17e-03 2.12e-03   0.0
+  fwdADE (reg2_stall_1)                1.33e-06 2.12e-03 1.17e-03 2.12e-03   0.0
+  pred_PCtargetDE (reg32_stall_0)      6.62e-04 3.46e-02 1.83e-02 3.53e-02   0.5
+  luiDE (reg1_stall_0)                 2.90e-06 1.06e-03 6.31e-04 1.06e-03   0.0
+  PCplus4DE (reg32_stall_1)            7.34e-04 3.46e-02 1.83e-02 3.54e-02   0.5
+  immDE (reg32_stall_2)                1.58e-03 3.58e-02 1.86e-02 3.74e-02   0.5
+  RdDE (reg5_stall_0)                  2.83e-04 5.60e-03 3.05e-03 5.88e-03   0.1
+  PCDE (reg32_stall_3)                 1.28e-03 3.45e-02 1.83e-02 3.58e-02   0.5
+  RD2DE (reg32_stall_4)                3.85e-04 3.42e-02 1.83e-02 3.46e-02   0.5
+  RD1DE (reg32_stall_5)                3.83e-04 3.42e-02 1.83e-02 3.46e-02   0.5
+  ALUsrcDE (reg1_stall_1)              1.81e-05 1.07e-03 6.34e-04 1.09e-03   0.0
+  branchcontrolDE (reg3_stall_0)       3.87e-06 3.18e-03 1.71e-03 3.18e-03   0.0
+  ALUcontrolDE (reg5_stall_3)          5.83e-05 5.31e-03 2.99e-03 5.37e-03   0.1
+  branchDE (reg1_stall_2)              1.25e-06 1.06e-03 6.31e-04 1.06e-03   0.0
+  jalrDE (reg1_stall_3)                3.13e-06 1.06e-03 6.31e-04 1.06e-03   0.0
+  jumpDE (reg1_stall_4)                3.27e-06 1.06e-03 6.31e-04 1.07e-03   0.0
+  sdsrcDE (reg2_stall_2)               1.22e-06 2.12e-03 1.17e-03 2.12e-03   0.0
+  rdsrcDE (reg3_stall_1)               2.33e-06 3.17e-03 1.71e-03 3.18e-03   0.0
+  memwriteDE (reg1_stall_5)            1.10e-06 1.06e-03 6.31e-04 1.06e-03   0.0
+  resultsrcDE (reg2_stall_3)           1.10e-05 2.13e-03 1.18e-03 2.15e-03   0.0
+  regwriteDE (reg1_stall_6)            7.56e-06 1.08e-03 6.37e-04 1.09e-03   0.0
+  control (control_unit)               4.22e-04 2.72e-04 3.63e-03 6.97e-04   0.0
+  imm_extend (extend)                  5.66e-04 4.81e-04 4.14e-03 1.05e-03   0.0
+  regf (reg_file)                      5.25e-03    1.049    0.718    1.055  15.3
+  pred_PCtargetFD (reg32_stall_6)      5.22e-04 3.47e-02 1.83e-02 3.52e-02   0.5
+  PCplus4FD (reg32_stall_7)            5.22e-04 3.47e-02 1.83e-02 3.52e-02   0.5
+  PCFD (reg32_stall_8)                 5.00e-04 3.46e-02 1.83e-02 3.51e-02   0.5
+  instrFD (reg32_stall_9)              2.10e-03 3.60e-02 1.90e-02 3.81e-02   0.6
+  btb (BTB)                            2.65e-02    4.015    3.022    4.045  58.5
+  jal_mux (mux_2_0)                    3.07e-04 1.32e-03 8.66e-03 1.63e-03   0.0
+  PC_mux (mux_2_1)                     1.21e-04 7.33e-04 8.92e-03 8.63e-04   0.0
+  PC (reg32_stall_10)                  5.22e-03 4.70e-02 2.51e-02 5.23e-02   0.8

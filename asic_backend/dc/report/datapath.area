@@ -1,0 +1,100 @@
+****************************************
+Report : area
+Design : datapath
+Version: N-2017.09-SP4
+Date   : Wed Dec  9 22:22:25 2026
+****************************************
+
+Library(s) Used:
+
+    scc65nll_hs_rvt_tt_v1p2_25c_basic (File: /net/fdme-linux3/export/ASIC/asic01/cpu_dc/lib/scc65nll_hs_rvt_tt_v1p2_25c_basic.db)
+
+Number of ports:                         3280
+Number of nets:                         32888
+Number of cells:                        28998
+Number of combinational cells:          22579
+Number of sequential cells:              6359
+Number of macros/black boxes:               0
+Number of buf/inv:                       3115
+Number of references:                      93
+
+Combinational area:              59418.359835
+Buf/Inv area:                     3861.720150
+Noncombinational area:           45952.558774
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                105370.918609
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area             Local cell area
+                                  --------------------  ------------------------------ 
+Hierarchical cell                 Absolute     Percent  Combi-      Noncombi-   Black-
+                                  Total        Total    national    national    boxes   Design
+--------------------------------  -----------  -------  ----------  ----------  ------  ----------------
+datapath                          105370.9186    100.0   1640.1600      0.0000  0.0000  datapath
+ALUcontrolDE                          56.5200      0.1     20.5200     36.0000  0.0000  reg5_stall_3
+ALUresultEM                          362.8800      0.3     67.6800    295.2000  0.0000  reg32_7
+ALUresultMW                          292.3200      0.3     61.9200    230.4000  0.0000  reg32_3
+ALUsrcDE                              11.8800      0.0      4.6800      7.2000  0.0000  reg1_stall_1
+PC                                   416.5200      0.4    129.9600    286.5600  0.0000  reg32_stall_10
+PCDE                                 343.0800      0.3    112.6800    230.4000  0.0000  reg32_stall_3
+PCFD                                 343.0800      0.3    112.6800    230.4000  0.0000  reg32_stall_8
+PC_mux                               118.0800      0.1    118.0800      0.0000  0.0000  mux_2_1
+PCplus4DE                            344.1600      0.3    113.7600    230.4000  0.0000  reg32_stall_1
+PCplus4EM                            292.3200      0.3     61.9200    230.4000  0.0000  reg32_5
+PCplus4FD                            343.0800      0.3    112.6800    230.4000  0.0000  reg32_stall_7
+PCplus4MW                            292.3200      0.3     61.9200    230.4000  0.0000  reg32_1
+PCtargetEM                           292.3200      0.3     61.9200    230.4000  0.0000  reg32_4
+PCtargetMW                           292.3200      0.3     61.9200    230.4000  0.0000  reg32_0
+RD1DE                                343.0800      0.3    112.6800    230.4000  0.0000  reg32_stall_5
+RD2DE                                343.0800      0.3    112.6800    230.4000  0.0000  reg32_stall_4
+RdDE                                  56.5200      0.1     20.5200     36.0000  0.0000  reg5_stall_0
+RdEM                                  45.0000      0.0      9.0000     36.0000  0.0000  reg5_1
+RdMW                                  45.0000      0.0      9.0000     36.0000  0.0000  reg5_0
+alu                                29610.3600     28.1  11831.7601    972.0000  0.0000  ALU
+alu/d                               2027.1600      1.9   1055.1600    972.0000  0.0000  divider
+alu/u_fp_addsub                     4598.2800      4.4   2785.6800   1634.4000  0.0000  fp_addsub
+alu/u_fp_addsub/u_round              178.2000      0.2    178.2000      0.0000  0.0000  fp_round_pack_2
+alu/u_fp_div                        3218.0400      3.1   1607.0400   1432.8000  0.0000  fp_div
+alu/u_fp_div/u_round                 178.2000      0.2    178.2000      0.0000  0.0000  fp_round_pack_0
+alu/u_fp_mul                        6963.1200      6.6   5128.9200   1656.0000  0.0000  fp_mul
+alu/u_fp_mul/u_round                 178.2000      0.2    178.2000      0.0000  0.0000  fp_round_pack_1
+branchDE                              11.8800      0.0      4.6800      7.2000  0.0000  reg1_stall_2
+branchcontrolDE                       36.7200      0.0     15.1200     21.6000  0.0000  reg3_stall_0
+btb                                51841.7989     49.2  24654.5997  27187.1993  0.0000  BTB
+control                              125.2800      0.1    125.2800      0.0000  0.0000  control_unit
+fwdADE                                25.2000      0.0     10.8000     14.4000  0.0000  reg2_stall_1
+fwdBDE                                25.2000      0.0     10.8000     14.4000  0.0000  reg2_stall_0
+h                                     52.5600      0.0     52.5600      0.0000  0.0000  hazard
+immDE                                344.1600      0.3    113.7600    230.4000  0.0000  reg32_stall_2
+imm_extend                           103.3200      0.1    103.3200      0.0000  0.0000  extend
+instrFD                              344.1600      0.3    113.7600    230.4000  0.0000  reg32_stall_9
+jal_mux                              116.2800      0.1    116.2800      0.0000  0.0000  mux_2_0
+jalrDE                                11.8800      0.0      4.6800      7.2000  0.0000  reg1_stall_3
+jumpDE                                11.8800      0.0      4.6800      7.2000  0.0000  reg1_stall_4
+luiDE                                 11.8800      0.0      4.6800      7.2000  0.0000  reg1_stall_0
+memwriteDE                            11.8800      0.0      4.6800      7.2000  0.0000  reg1_stall_5
+memwriteEM                            11.1600      0.0      1.8000      9.3600  0.0000  reg1_1
+pred_PCtargetDE                      344.1600      0.3    113.7600    230.4000  0.0000  reg32_stall_0
+pred_PCtargetFD                      343.0800      0.3    112.6800    230.4000  0.0000  reg32_stall_6
+rdcon                                171.0000      0.2    171.0000      0.0000  0.0000  readdata_control
+rdsrcDE                               36.7200      0.0     15.1200     21.6000  0.0000  reg3_stall_1
+rdsrcEM                               27.0000      0.0      5.4000     21.6000  0.0000  reg3
+readdataMW                           292.3200      0.3     61.9200    230.4000  0.0000  reg32_2
+regf                               14460.8398     13.7   7318.4400   7142.3998  0.0000  reg_file
+regwriteDE                            11.8800      0.0      4.6800      7.2000  0.0000  reg1_stall_6
+regwriteEM                             9.0000      0.0      1.8000      7.2000  0.0000  reg1_2
+regwriteMW                             9.0000      0.0      1.8000      7.2000  0.0000  reg1_0
+resultmux                            226.4400      0.2    226.4400      0.0000  0.0000  mux4
+resultsrcDE                           25.2000      0.0     10.8000     14.4000  0.0000  reg2_stall_3
+resultsrcEM                           18.0000      0.0      3.6000     14.4000  0.0000  reg2_2
+resultsrcMW                           18.0000      0.0      3.6000     14.4000  0.0000  reg2_0
+sdsrcDE                               25.2000      0.0     10.8000     14.4000  0.0000  reg2_stall_2
+sdsrcEM                               22.3200      0.0      3.6000     18.7200  0.0000  reg2_1
+writedataEM                          361.4400      0.3     61.9200    299.5200  0.0000  reg32_6
+--------------------------------  -----------  -------  ----------  ----------  ------  ----------------
+Total                                                   59418.3598  45952.5588  0.0000
