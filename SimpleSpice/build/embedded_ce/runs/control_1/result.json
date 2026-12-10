@@ -1,0 +1,178 @@
+{
+  "case": "control_1",
+  "image": "simple_spice_riscvtest.txt",
+  "image_sha256": "d6385515582e698e53b8334e1f57335588e2e9559096062128455ed5a739acb0",
+  "snapshot": "4b8ac804a2fbb4611682c2d7874b9f574ee29a9e2feb529d85a88aed6eafd8f9",
+  "words": 302,
+  "dmem": {
+    "topology": 0,
+    "bypass_ce": 1,
+    "Vcc": 9,
+    "Rb1": 330000,
+    "Rb2": 10000,
+    "Rc": 3300,
+    "Re": 1000,
+    "Rl": 10000,
+    "Rs": 600,
+    "beta": 120,
+    "Vbe": 0.7,
+    "Vt": 0.026,
+    "Va": 80
+  },
+  "reference_input": {
+    "topology": 0,
+    "bypass_ce": 1,
+    "Vcc": 9,
+    "Rb1": 330000,
+    "Rb2": 10000,
+    "Rc": 3300,
+    "Re": 1000,
+    "Rl": 10000,
+    "Rs": 600,
+    "beta": 120,
+    "Vbe": 0.7,
+    "Vt": 0.026,
+    "Va": 80
+  },
+  "dmem_reference_status": "CUTOFF",
+  "expected_status": "CUTOFF",
+  "status": "CUTOFF",
+  "cycles": 190,
+  "trace": {
+    "parameter_reads": 9,
+    "nonce_reads": 1,
+    "fadd": 2,
+    "fsub": 0,
+    "fmul": 2,
+    "fdiv": 2
+  },
+  "nonce": "89020800",
+  "signature": "a5924b44",
+  "signature_verified": true,
+  "raw_output": [
+    "00000001",
+    "3e878788",
+    "4617a788",
+    "00000000",
+    "00000000",
+    "00000000",
+    "3e878788",
+    "00000000",
+    "41100000",
+    "41100000",
+    "7fc00000",
+    "7fc00000",
+    "7fc00000",
+    "7fc00000",
+    "7fc00000",
+    "7fc00000",
+    "7fc00000",
+    "7fc00000",
+    "53504345",
+    "a5924b44"
+  ],
+  "fields": {
+    "Vth": {
+      "expected": 0.2647058823529412,
+      "measured": 0.2647058963775635,
+      "raw": "3e878788",
+      "passed": true
+    },
+    "Rth": {
+      "expected": 9705.882352941177,
+      "measured": 9705.8828125,
+      "raw": "4617a788",
+      "passed": true
+    },
+    "Ib": {
+      "expected": 0.0,
+      "measured": 0.0,
+      "raw": "00000000",
+      "passed": true
+    },
+    "Ic": {
+      "expected": 0.0,
+      "measured": 0.0,
+      "raw": "00000000",
+      "passed": true
+    },
+    "Ie": {
+      "expected": 0.0,
+      "measured": 0.0,
+      "raw": "00000000",
+      "passed": true
+    },
+    "Vb": {
+      "expected": 0.2647058823529412,
+      "measured": 0.2647058963775635,
+      "raw": "3e878788",
+      "passed": true
+    },
+    "Ve": {
+      "expected": 0.0,
+      "measured": 0.0,
+      "raw": "00000000",
+      "passed": true
+    },
+    "Vc": {
+      "expected": 9.0,
+      "measured": 9.0,
+      "raw": "41100000",
+      "passed": true
+    },
+    "Vce": {
+      "expected": 9.0,
+      "measured": 9.0,
+      "raw": "41100000",
+      "passed": true
+    },
+    "gm": {
+      "expected": null,
+      "measured": "nan",
+      "raw": "7fc00000",
+      "passed": true
+    },
+    "rpi": {
+      "expected": null,
+      "measured": "nan",
+      "raw": "7fc00000",
+      "passed": true
+    },
+    "re": {
+      "expected": null,
+      "measured": "nan",
+      "raw": "7fc00000",
+      "passed": true
+    },
+    "ro": {
+      "expected": null,
+      "measured": "nan",
+      "raw": "7fc00000",
+      "passed": true
+    },
+    "Av": {
+      "expected": null,
+      "measured": "nan",
+      "raw": "7fc00000",
+      "passed": true
+    },
+    "Avs": {
+      "expected": null,
+      "measured": "nan",
+      "raw": "7fc00000",
+      "passed": true
+    },
+    "Ri": {
+      "expected": null,
+      "measured": "nan",
+      "raw": "7fc00000",
+      "passed": true
+    },
+    "Ro": {
+      "expected": null,
+      "measured": "nan",
+      "raw": "7fc00000",
+      "passed": true
+    }
+  }
+}

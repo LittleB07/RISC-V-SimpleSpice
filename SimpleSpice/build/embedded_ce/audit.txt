@@ -1,0 +1,18 @@
+228 words, 912 bytes, 19/49 instruction types
+addi=40 auipc=4 beq=3 bge=1 bgeu=1 bltu=1 bne=1 fadd.s=17 fdiv.s=25 fmul.s=14 fsub.s=6 jal=3 jalr=7 lui=35 lw=18 slli=1 sw=43 xor=7 xori=1
+
+simple_spice.elf:     file format elf32-littleriscv
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         00000390  00000000  00000000  00001000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .riscv.attributes 0000002a  00000000  00000000  00001390  2**0
+                  CONTENTS, READONLY
+  2 .comment      00000033  00000000  00000000  000013ba  2**0
+                  CONTENTS, READONLY
+riscv-none-elf-gcc.exe (xPack GNU RISC-V Embedded GCC x86_64) 15.2.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+

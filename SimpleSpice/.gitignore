@@ -1,0 +1,3 @@
+__pycache__/
+/build/embedded_ce/xsim/
+!/build/embedded_ce/runs/*/spice.log

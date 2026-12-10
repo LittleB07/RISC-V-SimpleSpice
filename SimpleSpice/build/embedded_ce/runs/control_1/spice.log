@@ -1,0 +1,21 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 20:53:52 2026
+# Process ID: 97708
+# Current directory: D:/Homework/DC/Projects/SimpleSpice/build/embedded_ce/xsim/software
+# Command line: xsim.exe -log spice.log -mode tcl -source {xsim.dir/spice/xsim_script.tcl}
+# Log file: D:/Homework/DC/Projects/SimpleSpice/build/embedded_ce/xsim/software/spice.log
+# Journal file: D:/Homework/DC/Projects/SimpleSpice/build/embedded_ce/xsim/software\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/spice/xsim_script.tcl
+# xsim {spice} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+IMAGE_TRACE params=9 nonce=1 add=2 sub=0 mul=2 div=2
+SIMPLE_SPICE_DONE cycles=190
+$finish called at time : 1926 ns : File "D:/Homework/DC/Projects/SimpleSpice/sim/tb_simple_spice.sv" Line 31
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 20:53:57 2026...
