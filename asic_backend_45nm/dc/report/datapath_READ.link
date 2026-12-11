@@ -1,0 +1,9 @@
+
+  Linking design 'datapath'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (63 designs)              /net/fdme-linux3/export/ASIC/asic01/cpu_dc_45nm/run/datapath.db, etc
+  slow_vdd1v0 (library)       /net/fdme-linux3/export/ASIC/asic01/cpu_dc_45nm/lib/slow_vdd1v0_basicCells.db
+  dw_foundation.sldb (library) /apps/EDAs/synopsys/2017/syn/N-2017.09-SP4/libraries/syn/dw_foundation.sldb
+
+1

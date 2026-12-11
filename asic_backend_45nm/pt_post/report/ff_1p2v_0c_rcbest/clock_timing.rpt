@@ -1,0 +1,38 @@
+****************************************
+Report : clock timing
+	-type summary
+Design : datapath
+Version: N-2017.12-SP2
+Date   : Thu Dec 10 21:21:04 2026
+****************************************
+
+  Clock: clk                                                   
+----------------------------------------------------------------------------
+  Maximum setup launch latency:
+      btb/tag_reg_1__2_/CK                                     0.09    rp-+
+
+  Minimum setup capture latency:
+      btb/counter_reg_17__0_/CK                                0.08    rp-+
+
+  Minimum hold launch latency:
+      btb/counter_reg_17__0_/CK                                0.08    rp-+
+
+  Maximum hold capture latency:
+      btb/tag_reg_1__2_/CK                                     0.09    rp-+
+
+  Maximum active transition:
+      alu/d/remainder_reg_5_/CK                                0.02    rp-+
+
+  Minimum active transition:
+      alu/u_fp_mul/p_hi_r_reg_1_/CK                            0.01    rp-+
+
+  Maximum setup skew:
+      btb/tag_reg_1__2_/CK                                             rp-+
+      btb/counter_reg_17__0_/CK                                0.01    rp-+
+
+  Maximum hold skew:
+      ALUresultMW/out_reg_2_/CK                                        rp-+
+      RdDE/out_reg_0_/CK                                       0.01    rp-+
+----------------------------------------------------------------------------
+
+1

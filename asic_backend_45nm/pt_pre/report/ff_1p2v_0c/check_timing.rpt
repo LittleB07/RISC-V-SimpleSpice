@@ -1,0 +1,83 @@
+Information: Checking 'no_input_delay'.
+Information: Checking 'no_driving_cell'.
+Information: Checking 'unconstrained_endpoints'.
+Information: Checking 'unexpandable_clocks'.
+Information: Checking 'latch_fanout'.
+Information: Checking 'no_clock'.
+Information: Checking 'partial_input_delay'.
+Warning: There are 65 ports with partially defined input delays.
+
+Ports
+------------------------------------------------------------
+instr[0]
+instr[1]
+instr[2]
+instr[3]
+instr[4]
+instr[5]
+instr[6]
+instr[7]
+instr[8]
+instr[9]
+instr[10]
+instr[11]
+instr[12]
+instr[13]
+instr[14]
+instr[15]
+instr[16]
+instr[17]
+instr[18]
+instr[19]
+instr[20]
+instr[21]
+instr[22]
+instr[23]
+instr[24]
+instr[25]
+instr[26]
+instr[27]
+instr[28]
+instr[29]
+instr[30]
+instr[31]
+readdata[0]
+readdata[1]
+readdata[2]
+readdata[3]
+readdata[4]
+readdata[5]
+readdata[6]
+readdata[7]
+readdata[8]
+readdata[9]
+readdata[10]
+readdata[11]
+readdata[12]
+readdata[13]
+readdata[14]
+readdata[15]
+readdata[16]
+readdata[17]
+readdata[18]
+readdata[19]
+readdata[20]
+readdata[21]
+readdata[22]
+readdata[23]
+readdata[24]
+readdata[25]
+readdata[26]
+readdata[27]
+readdata[28]
+readdata[29]
+readdata[30]
+readdata[31]
+reset
+
+Information: Checking 'generic'.
+Information: Checking 'loops'.
+Information: Checking 'generated_clocks'.
+Information: Checking 'pulse_clock_non_pulse_clock_merge'.
+Information: Checking 'pll_configuration'.
+0

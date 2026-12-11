@@ -1,0 +1,30 @@
+****************************************
+Report : clock_skew
+Design : datapath
+Version: N-2017.12-SP2
+Date   : Thu Dec 10 17:39:58 2026
+****************************************
+
+              Min Rise  Min Fall  Max Rise  Max Fall     Hold          Setup        Related
+Object          Delay     Delay     Delay     Delay   Uncertainty   Uncertainty      Clock
+----------------------------------------------------------------------------------
+clk              0.00      0.00      0.00      0.00      0.20          0.20           -- 
+
+****************************************
+Report : clock
+Design : datapath
+Version: N-2017.12-SP2
+Date   : Thu Dec 10 17:39:58 2026
+****************************************
+
+
+Attributes:
+    p - Propagated clock
+    G - Generated  clock
+    I - Inactive   clock
+
+Clock          Period   Waveform            Attrs     Sources        Voltage Config
+-----------------------------------------------------------------------------------
+clk             10.00   {0 5}                         {clk}
+
+1

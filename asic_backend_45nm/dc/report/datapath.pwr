@@ -1,0 +1,98 @@
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : datapath
+Version: N-2017.09-SP4
+Date   : Thu Dec 10 17:25:14 2026
+****************************************
+
+
+Library(s) Used:
+
+    slow_vdd1v0 (File: /net/fdme-linux3/export/ASIC/asic01/cpu_dc_45nm/lib/slow_vdd1v0_basicCells.db)
+
+
+Operating Conditions: PVT_0P9V_125C   Library: slow_vdd1v0
+Wire Load Model Mode: top
+
+
+Global Operating Voltage = 0.9  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000pf
+    Time Units = 1ns
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1pW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+datapath                               1.34e-02    0.916 1.32e+06    0.931 100.0
+  h (hazard)                           4.41e-05 1.15e-04  836.381 1.60e-04   0.0
+  resultmux (mux4)                     4.81e-05 7.14e-05 2.51e+03 1.22e-04   0.0
+  PCtargetMW (reg32_0)                 7.51e-05 5.21e-03 3.46e+03 5.29e-03   0.6
+  PCplus4MW (reg32_1)                  4.06e-05 4.74e-03 3.42e+03 4.78e-03   0.5
+  RdMW (reg5_0)                        1.85e-05 7.88e-04  523.802 8.07e-04   0.1
+  readdataMW (reg32_2)                 8.30e-05 5.29e-03 3.55e+03 5.38e-03   0.6
+  ALUresultMW (reg32_3)                3.94e-05 4.72e-03 3.42e+03 4.76e-03   0.5
+  resultsrcMW (reg2_0)                 7.00e-07 2.88e-04  206.548 2.88e-04   0.0
+  regwriteMW (reg1_0)                  1.40e-06 1.46e-04  103.339 1.48e-04   0.0
+  rdcon (readdata_control)             9.89e-05 3.45e-04 2.01e+03 4.46e-04   0.0
+  PCtargetEM (reg32_4)                 1.36e-04 5.29e-03 3.49e+03 5.43e-03   0.6
+  PCplus4EM (reg32_5)                  4.97e-05 4.76e-03 3.42e+03 4.81e-03   0.5
+  RdEM (reg5_1)                        1.94e-05 7.97e-04  524.645 8.17e-04   0.1
+  writedataEM (reg32_6)                7.93e-04 4.69e-03 9.96e+03 5.49e-03   0.6
+  ALUresultEM (reg32_7)                1.82e-03 4.90e-03 1.01e+04 6.73e-03   0.7
+  sdsrcEM (reg2_1)                     1.59e-06 2.83e-04  615.802 2.85e-04   0.0
+  rdsrcEM (reg3)                       1.12e-07 4.25e-04  309.636 4.25e-04   0.0
+  memwriteEM (reg1_1)                  6.37e-06 1.43e-04  307.918 1.49e-04   0.0
+  resultsrcEM (reg2_2)                 1.07e-06 2.88e-04  206.565 2.90e-04   0.0
+  regwriteEM (reg1_2)                  5.59e-07 1.47e-04  103.355 1.47e-04   0.0
+  alu (ALU)                            1.67e-03    0.135 3.95e+05    0.137  14.7
+    d (divider)                        1.36e-05 1.91e-02 2.50e+04 1.91e-02   2.1
+    u_fp_div (fp_div)                  3.91e-05 2.82e-02 3.83e+04 2.82e-02   3.0
+      u_round (fp_round_pack_0)           0.000    0.000 1.51e+03 1.51e-06   0.0
+    u_fp_mul (fp_mul)                  3.22e-05 3.26e-02 8.91e+04 3.27e-02   3.5
+      u_round (fp_round_pack_1)           0.000    0.000 1.50e+03 1.50e-06   0.0
+    u_fp_addsub (fp_addsub)            5.47e-05 3.21e-02 5.51e+04 3.23e-02   3.5
+      u_round (fp_round_pack_2)           0.000    0.000 1.56e+03 1.56e-06   0.0
+  fwdBDE (reg2_stall_0)                2.90e-06 2.86e-04  291.531 2.90e-04   0.0
+  fwdADE (reg2_stall_1)                3.69e-06 2.86e-04  313.540 2.90e-04   0.0
+  pred_PCtargetDE (reg32_stall_0)      9.76e-05 4.79e-03 3.96e+03 4.89e-03   0.5
+  luiDE (reg1_stall_0)                 1.87e-07 1.42e-04  127.942 1.43e-04   0.0
+  PCplus4DE (reg32_stall_1)            6.69e-05 4.79e-03 3.96e+03 4.86e-03   0.5
+  immDE (reg32_stall_2)                2.15e-04 5.19e-03 3.97e+03 5.41e-03   0.6
+  RdDE (reg5_stall_0)                  3.09e-05 8.12e-04  628.575 8.43e-04   0.1
+  PCDE (reg32_stall_3)                 1.35e-04 4.76e-03 3.94e+03 4.90e-03   0.5
+  RD2DE (reg32_stall_4)                4.03e-05 4.65e-03 3.94e+03 4.69e-03   0.5
+  RD1DE (reg32_stall_5)                3.98e-05 4.64e-03 3.94e+03 4.69e-03   0.5
+  ALUsrcDE (reg1_stall_1)              1.53e-06 1.45e-04  128.077 1.46e-04   0.0
+  branchcontrolDE (reg3_stall_0)       5.79e-06 4.29e-04  451.953 4.35e-04   0.0
+  ALUcontrolDE (reg5_stall_3)          6.54e-06 7.18e-04  626.131 7.25e-04   0.1
+  branchDE (reg1_stall_2)              1.29e-07 1.42e-04  127.940 1.42e-04   0.0
+  jalrDE (reg1_stall_3)                2.82e-07 1.43e-04  127.946 1.43e-04   0.0
+  jumpDE (reg1_stall_4)                3.72e-07 1.44e-04  127.992 1.44e-04   0.0
+  sdsrcDE (reg2_stall_2)               2.85e-06 2.86e-04  291.525 2.89e-04   0.0
+  rdsrcDE (reg3_stall_1)               4.77e-06 4.28e-04  429.939 4.34e-04   0.0
+  memwriteDE (reg1_stall_5)            1.14e-07 1.42e-04  127.946 1.43e-04   0.0
+  resultsrcDE (reg2_stall_3)           5.00e-06 2.94e-04  313.606 2.99e-04   0.0
+  regwriteDE (reg1_stall_6)            1.06e-06 1.47e-04  128.273 1.49e-04   0.0
+  control (control_unit)               5.38e-05 6.96e-05 1.26e+03 1.25e-04   0.0
+  imm_extend (extend)                  4.98e-05 1.89e-04 1.18e+03 2.40e-04   0.0
+  regf (reg_file)                      6.54e-04    0.141 1.79e+05    0.142  15.2
+  pred_PCtargetFD (reg32_stall_6)      5.81e-05 4.81e-03 3.95e+03 4.87e-03   0.5
+  PCplus4FD (reg32_stall_7)            5.82e-05 4.81e-03 3.95e+03 4.87e-03   0.5
+  PCFD (reg32_stall_8)                 5.58e-05 4.78e-03 3.94e+03 4.84e-03   0.5
+  instrFD (reg32_stall_9)              2.62e-04 5.26e-03 4.00e+03 5.53e-03   0.6
+  btb (BTB)                            3.03e-03    0.537 6.14e+05    0.540  58.0
+  jal_mux (mux_2_0)                    3.19e-05 2.29e-04 1.42e+03 2.63e-04   0.0
+  PC_mux (mux_2_1)                     1.49e-05 8.19e-05 1.43e+03 9.82e-05   0.0
+  PC (reg32_stall_10)                  2.37e-03 4.99e-03 8.05e+03 7.37e-03   0.8
+1
