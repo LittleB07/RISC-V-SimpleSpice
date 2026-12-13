@@ -1,7 +1,7 @@
 param([string]$ToolBin = $env:RISCV_TOOL_BIN)
 $ErrorActionPreference = 'Stop'
 if (-not $ToolBin) {
-    $ToolBin = 'D:\riscv_tools\xpack-riscv-none-elf-gcc-15.2.0-1-win32-x64\xpack-riscv-none-elf-gcc-15.2.0-1\bin'
+    throw 'Pass -ToolBin or set RISCV_TOOL_BIN to the RISC-V GCC bin directory.'
 }
 $gcc = Join-Path $ToolBin 'riscv-none-elf-gcc.exe'
 $objcopy = Join-Path $ToolBin 'riscv-none-elf-objcopy.exe'

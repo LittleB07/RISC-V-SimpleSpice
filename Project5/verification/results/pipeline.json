@@ -1,0 +1,273 @@
+{
+  "word": [
+    {
+      "kind": "load_hold",
+      "t": 75,
+      "pc": 8
+    },
+    {
+      "kind": "forward",
+      "t": 95,
+      "pc": 12,
+      "src": "LW",
+      "dst": "ADDI",
+      "value": 12,
+      "selector": 1
+    }
+  ],
+  "byte": [],
+  "half": [],
+  "addsub": [
+    {
+      "kind": "forward",
+      "t": 535,
+      "pc": 4,
+      "src": "ADD",
+      "dst": "SUB",
+      "value": 12,
+      "selector": 2
+    },
+    {
+      "kind": "forward",
+      "t": 545,
+      "pc": 8,
+      "src": "SUB",
+      "dst": "ADDI",
+      "value": 7,
+      "selector": 2
+    }
+  ],
+  "logic": [],
+  "shift": [],
+  "compare": [],
+  "upper": [],
+  "branch": [
+    {
+      "kind": "flush",
+      "t": 1355,
+      "pc": 0
+    },
+    {
+      "kind": "flush",
+      "t": 1425,
+      "pc": 24
+    },
+    {
+      "kind": "flush",
+      "t": 1475,
+      "pc": 40
+    },
+    {
+      "kind": "flush",
+      "t": 1505,
+      "pc": 48
+    },
+    {
+      "kind": "flush",
+      "t": 1575,
+      "pc": 72
+    },
+    {
+      "kind": "flush",
+      "t": 1605,
+      "pc": 80
+    }
+  ],
+  "jump": [
+    {
+      "kind": "flush",
+      "t": 1775,
+      "pc": 0
+    },
+    {
+      "kind": "flush",
+      "t": 1805,
+      "pc": 8
+    }
+  ],
+  "mul": [
+    {
+      "kind": "resume",
+      "op": "MUL",
+      "pc": 0,
+      "t": 1975,
+      "cycles": 1
+    },
+    {
+      "kind": "resume",
+      "op": "MULH",
+      "pc": 4,
+      "t": 1995,
+      "cycles": 1
+    },
+    {
+      "kind": "resume",
+      "op": "MULHSU",
+      "pc": 8,
+      "t": 2015,
+      "cycles": 1
+    },
+    {
+      "kind": "resume",
+      "op": "MULHU",
+      "pc": 12,
+      "t": 2035,
+      "cycles": 1
+    },
+    {
+      "kind": "forward",
+      "t": 2045,
+      "pc": 16,
+      "src": "MULHU",
+      "dst": "ADDI",
+      "value": 4294967291,
+      "selector": 2
+    }
+  ],
+  "div": [
+    {
+      "kind": "resume",
+      "op": "DIV",
+      "pc": 0,
+      "t": 2505,
+      "cycles": 33
+    },
+    {
+      "kind": "forward",
+      "t": 2515,
+      "pc": 4,
+      "src": "DIV",
+      "dst": "ADDI",
+      "value": 4294967294,
+      "selector": 2
+    },
+    {
+      "kind": "resume",
+      "op": "DIVU",
+      "pc": 8,
+      "t": 2855,
+      "cycles": 33
+    },
+    {
+      "kind": "resume",
+      "op": "REM",
+      "pc": 12,
+      "t": 3195,
+      "cycles": 33
+    },
+    {
+      "kind": "resume",
+      "op": "REMU",
+      "pc": 16,
+      "t": 3535,
+      "cycles": 33
+    },
+    {
+      "kind": "resume",
+      "op": "REMU",
+      "pc": 20,
+      "t": 3875,
+      "cycles": 33
+    }
+  ],
+  "fadd": [
+    {
+      "kind": "resume",
+      "op": "FADD.S",
+      "pc": 0,
+      "t": 4045,
+      "cycles": 4
+    },
+    {
+      "kind": "resume",
+      "op": "FADD.S",
+      "pc": 4,
+      "t": 4095,
+      "cycles": 4
+    },
+    {
+      "kind": "forward",
+      "t": 4105,
+      "pc": 8,
+      "src": "FADD.S",
+      "dst": "ADDI",
+      "value": 1065353216,
+      "selector": 2
+    }
+  ],
+  "fsub": [
+    {
+      "kind": "resume",
+      "op": "FSUB.S",
+      "pc": 0,
+      "t": 4275,
+      "cycles": 4
+    },
+    {
+      "kind": "resume",
+      "op": "FSUB.S",
+      "pc": 4,
+      "t": 4315,
+      "cycles": 3
+    },
+    {
+      "kind": "forward",
+      "t": 4325,
+      "pc": 8,
+      "src": "FSUB.S",
+      "dst": "ADDI",
+      "value": 2143289344,
+      "selector": 2
+    }
+  ],
+  "fmul": [
+    {
+      "kind": "resume",
+      "op": "FMUL.S",
+      "pc": 0,
+      "t": 4495,
+      "cycles": 4
+    },
+    {
+      "kind": "resume",
+      "op": "FMUL.S",
+      "pc": 4,
+      "t": 4545,
+      "cycles": 4
+    },
+    {
+      "kind": "forward",
+      "t": 4555,
+      "pc": 8,
+      "src": "FMUL.S",
+      "dst": "ADDI",
+      "value": 3225419776,
+      "selector": 2
+    }
+  ],
+  "fdiv": [
+    {
+      "kind": "resume",
+      "op": "FDIV.S",
+      "pc": 0,
+      "t": 4955,
+      "cycles": 27
+    },
+    {
+      "kind": "forward",
+      "t": 4965,
+      "pc": 4,
+      "src": "FDIV.S",
+      "dst": "ADDI",
+      "value": 1051372203,
+      "selector": 2
+    },
+    {
+      "kind": "resume",
+      "op": "FDIV.S",
+      "pc": 8,
+      "t": 5005,
+      "cycles": 3
+    }
+  ]
+}

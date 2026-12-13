@@ -1,21 +1,21 @@
-# Vivado build products and local state
+# Vivado regeneration and local runs
 .Xil/
-RISCV_CPU.cache/
-RISCV_CPU.hw/
-RISCV_CPU.ip_user_files/
-RISCV_CPU.runs/
-RISCV_CPU.sim/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.gen/
 *.jou
 *.log
-*.pb
-*.wdb
 *.str
-
-# Software build products; the checked-in instruction image is reproducible
+*.wdb
+*.pb
+*.bit
+*.dcp
+__pycache__/
+*.pyc
 software/*.bin
-software/*.elf
 software/*.dis
-software/*.zip
-
-# Third-party reference books and course documents
-*.pdf
+software/*.elf
+software/shortest_path_riscvtest.txt
