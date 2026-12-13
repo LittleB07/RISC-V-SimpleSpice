@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SimpleSpice · RISC-V 放大器分析</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">SimpleSpice</span>
+      <span class="sub">RV32IM + Zfinx · 100 MHz</span>
+    </div>
+    <div class="mode">
+      <select id="backend" aria-label="执行设备">
+        <option value="basys3">Basys3 真机 (UART)</option>
+        <option value="xsim" selected>Vivado XSim (仿真)</option>
+      </select>
+      <span id="serialControls" hidden>
+        <select id="port" aria-label="串口"></select>
+        <button type="button" id="refreshPorts">刷新</button>
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <div class="workspace">
+      <!-- 左侧：参数配置 -->
+      <section class="panel config">
+        <form id="form">
+          <fieldset id="controls">
+            <legend>放大器参数配置</legend>
+            <div class="tabs" role="group" aria-label="放大器拓扑"></div>
+            <div class="row-preset">
+              <label for="preset">预设</label>
+              <select id="preset"></select>
+            </div>
+            <div class="inputs" id="resistors"></div>
+            <div class="checks">
+              <label class="check" id="bypassLabel">
+                <input type="checkbox" id="bypass" checked>
+                射极旁路电容
+              </label>
+              <label class="check">
+                <input type="checkbox" id="early" checked>
+                厄利效应 (Va)
+              </label>
+            </div>
+            <details class="advanced">
+              <summary>电源与晶体管参数 (Vcc / β / Vbe / Vt / Va)</summary>
+              <div class="inputs" id="bias"></div>
+            </details>
+          </fieldset>
+          <button class="run" id="run" type="submit">▷ 在 RISC-V CPU 上运行</button>
+        </form>
+      </section>
+
+      <!-- 中间：原理图 -->
+      <section class="panel drawing">
+        <div class="panelhead">
+          <strong id="circuitName">共射放大器</strong>
+          <span class="chip" id="topoTag">CE</span>
+        </div>
+        <div class="sheet">
+          <svg id="circuit" role="img" aria-label="当前放大器原理图与节点数值" viewBox="0 0 555 442"></svg>
+        </div>
+      </section>
+
+      <!-- 右侧：核心结果 -->
+      <section class="panel readings">
+        <div class="panelhead">
+          <strong>分析结果</strong>
+          <span class="badge" id="status" role="status">待运行</span>
+        </div>
+
+        <div class="gain">
+          <small>电压增益 Aᵥ</small>
+          <div class="gain-val"><strong id="gain">—</strong><span>V/V</span></div>
+          <p id="gainExtra">幅值 — dB · 源增益 —</p>
+        </div>
+
+        <div class="resread">
+          <div><span>输入电阻 Rᵢ</span><strong id="ri">—</strong></div>
+          <div><span>输出电阻 Rₒ</span><strong id="rout">—</strong></div>
+        </div>
+
+        <p id="notice" aria-live="polite">点击左侧运行按钮计算工作点与小信号指标。</p>
+
+        <div class="kv-group">
+          <h3>直流工作点</h3>
+          <dl id="dc"></dl>
+        </div>
+        <div class="kv-group">
+          <h3>小信号参数</h3>
+          <dl id="ac"></dl>
+        </div>
+      </section>
+    </div>
+
+    <pre id="failure" role="alert" hidden></pre>
+
+    <!-- 底部：紧凑硬件状态条 + 折叠校验详情 -->
+    <section class="panel hardware">
+      <div class="hw-bar">
+        <div class="hw-stats">
+          <span>周期 <strong id="cycles">—</strong></span>
+          <span>100 MHz 耗时 <strong id="elapsed">—</strong></span>
+          <span>镜像 <strong id="words">—</strong></span>
+          <span><span id="timeLabel">仿真耗时</span> <strong id="wall">—</strong></span>
+          <span id="boardEvidence" hidden>
+            <span class="sep">|</span>
+            <strong id="linkInfo">—</strong>
+            <span>nonce <strong id="nonceValue">—</strong></span>
+            <span>签名 <strong id="signatureValue">—</strong></span>
+            <strong id="verified">待运行</strong>
+          </span>
+        </div>
+        <span class="acc" id="accuracy">待运行</span>
+      </div>
+
+      <details class="hw-details">
+        <summary>校验详情（精度对比 · 内存数据 · UART 报文）</summary>
+        <div class="detail-body">
+          <div id="uartFramesWrap" hidden>
+            <h4>UART 收发报文与 CRC-16</h4>
+            <pre id="frames"></pre>
+          </div>
+          <h4>逐项精度对比（RISC-V binary32 vs Python float64）</h4>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>指标 / 单位</th>
+                  <th>RISC-V CPU</th>
+                  <th>Python 参考</th>
+                  <th>相对误差</th>
+                </tr>
+              </thead>
+              <tbody id="comparison"></tbody>
+            </table>
+          </div>
+          <h4>原始内存字（IEEE-754 / uint32）</h4>
+          <pre id="raw">等待 CPU 执行</pre>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
