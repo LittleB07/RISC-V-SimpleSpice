@@ -2,19 +2,26 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 if {[info exists ::env(CPU_ROOT)] && $::env(CPU_ROOT) ne ""} {
     set cpu_root [file join $root $::env(CPU_ROOT)]
+} elseif {[file isdirectory [file join $root .. Project5 Project5.srcs sources_1 new]]} {
+    set cpu_root [file join $root .. Project5]
 } elseif {[file isdirectory [file join $root .. RISCV_CPU.srcs sources_1 new]]} {
     set cpu_root [file join $root ..]
 } else {
     set cpu_root [file join $root .. RISC-V-SimpleSpice]
 }
-set cpu_rtl [file normalize [file join $cpu_root RISCV_CPU.srcs sources_1 new]]
+if {[file isdirectory [file join $cpu_root Project5.srcs sources_1 new]]} {
+    set cpu_rtl [file normalize [file join $cpu_root Project5.srcs sources_1 new]]
+} else {
+    set cpu_rtl [file normalize [file join $cpu_root RISCV_CPU.srcs sources_1 new]]
+}
 set out [file join $root build uart_spice]
 file mkdir $out
 cd $out
-# mem_inst uses this basename. Stage only in the independent build directory.
+# mem_inst_ram uses this basename as initial power-on image.
 file copy -force [file join $root software simple_spice_riscvtest.txt] riscvtest.txt
 foreach src [lsort [glob -directory $cpu_rtl *.v]] {
-    if {[file tail $src] ne "top.v"} {read_verilog $src}
+    set base [file tail $src]
+    if {$base ne "top.v" && $base ne "mem_inst.v"} {read_verilog $src}
 }
 read_verilog [lsort [glob -directory [file join $root rtl] *.v]]
 read_xdc [file join $root constrs basys3_uart_spice.xdc]
