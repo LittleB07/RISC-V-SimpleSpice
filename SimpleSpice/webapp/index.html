@@ -3,23 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SimpleSpice · RISC-V 放大器分析</title>
+  <title>SimpleSpice · RISC-V 动态编译与放大器分析</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header>
     <div class="brand">
       <span class="logo">SimpleSpice</span>
-      <span class="sub">RV32IM + Zfinx · 100 MHz</span>
+      <span class="sub">RV32IM + Zfinx · 100 MHz · 动态编译刷入 IMEM</span>
     </div>
+    <nav class="quick-links" aria-label="程序产物快捷入口">
+      <a href="#programChain" class="nav-pill" data-jump="c">C 程序</a>
+      <a href="#programChain" class="nav-pill" data-jump="asm">RISC-V 汇编</a>
+      <a href="#programChain" class="nav-pill" data-jump="hex">32位机器码</a>
+    </nav>
     <div class="mode">
-      <select id="backend" aria-label="执行设备">
-        <option value="basys3">Basys3 真机 (UART)</option>
-        <option value="xsim" selected>Vivado XSim (仿真)</option>
-      </select>
-      <span id="serialControls" hidden>
+      <span class="chip board-badge">Basys3 · UART IMEM</span>
+      <span id="serialControls">
         <select id="port" aria-label="串口"></select>
-        <button type="button" id="refreshPorts">刷新</button>
+        <button type="button" id="refreshPorts">刷新串口</button>
       </span>
     </div>
   </header>
@@ -28,7 +30,7 @@
     <div class="workspace">
       <!-- 左侧：参数配置 -->
       <section class="panel config">
-        <form id="form">
+        <form id="form" novalidate>
           <fieldset id="controls">
             <legend>放大器参数配置</legend>
             <div class="tabs" role="group" aria-label="放大器拓扑"></div>
@@ -52,7 +54,8 @@
               <div class="inputs" id="bias"></div>
             </details>
           </fieldset>
-          <button class="run" id="run" type="submit">▷ 在 RISC-V CPU 上运行</button>
+          <div id="inputGuard" class="input-guard" hidden></div>
+          <button class="run" id="run" type="submit">▷ 编译并刷入 Basys3 运行</button>
         </form>
       </section>
 
@@ -68,10 +71,15 @@
       </section>
 
       <!-- 右侧：核心结果 -->
-      <section class="panel readings">
+      <section class="panel readings" id="readingsPanel">
         <div class="panelhead">
           <strong>分析结果</strong>
           <span class="badge" id="status" role="status">待运行</span>
+        </div>
+        <div id="staleBanner" class="stale-banner" hidden>参数已修改，当前显示上次结果；点击运行重新编译。</div>
+        <div id="xcheckBanner" class="xcheck-banner" hidden>
+          <span id="xcheckText"></span>
+          <button type="button" id="openCompareBtn" class="xcheck-link">查看对比表 ↓</button>
         </div>
 
         <div class="gain">
@@ -85,7 +93,7 @@
           <div><span>输出电阻 Rₒ</span><strong id="rout">—</strong></div>
         </div>
 
-        <p id="notice" aria-live="polite">点击左侧运行按钮计算工作点与小信号指标。</p>
+        <p id="notice" aria-live="polite">点击左侧按钮：现场生成 C → 编译汇编与机器码 → 刷入 IMEM 执行。</p>
 
         <div class="kv-group">
           <h3>直流工作点</h3>
@@ -98,7 +106,103 @@
       </section>
     </div>
 
+    <div id="warningsList" class="warnings-list" hidden></div>
     <pre id="failure" role="alert" hidden></pre>
+
+    <!-- 程序编译与下发链路面板（C -> 汇编 -> 机器码） -->
+    <section class="panel program-chain" id="programChain">
+      <div class="chain-header">
+        <div class="chain-title">
+          <strong>程序编译与下发链路</strong>
+          <span class="chip" id="imageSha">SHA256 —</span>
+          <span class="chip diff-chip" id="diffSummary" hidden>较上次无变化</span>
+          <span class="chip" id="auditSummary">白名单审计：待运行</span>
+        </div>
+        <div class="chain-controls">
+          <div class="filter-group" role="group" aria-label="指令筛选">
+            <button type="button" data-filter="all" aria-pressed="true">全部</button>
+            <button type="button" data-filter="changed" aria-pressed="false">仅看变更</button>
+            <button type="button" data-filter="fp" aria-pressed="false">仅看浮点</button>
+          </div>
+          <button type="button" class="jump-btn" id="jumpChanged" disabled>跳到变更处</button>
+          <div class="view-switch" role="group" aria-label="代码视图模式">
+            <button type="button" id="viewSplit" aria-pressed="true">三栏并排</button>
+            <button type="button" id="viewTabs" aria-pressed="false">单栏切换</button>
+          </div>
+          <div class="single-tabs" id="singleTabs" hidden>
+            <button type="button" data-pane="c" aria-pressed="true">1. C 程序</button>
+            <button type="button" data-pane="asm" aria-pressed="false">2. RISC-V 汇编</button>
+            <button type="button" data-pane="hex" aria-pressed="false">3. 32位机器码</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 流水线步骤条 -->
+      <ol class="pipeline-steps" id="pipelineSteps">
+        <li data-step="gen"><span>1. 生成 C 参数</span><strong id="stepGen">—</strong></li>
+        <li data-step="compile"><span>2. GCC 编译</span><strong id="stepCompile">—</strong></li>
+        <li data-step="audit"><span>3. 白名单 &amp; .rodata=0</span><strong id="stepAudit">—</strong></li>
+        <li data-step="exec"><span id="stepExecLabel">4. UART 刷入 IMEM 执行</span><strong id="stepExec">—</strong></li>
+        <li data-step="verify" id="stepVerifyCard" class="clickable-step" title="点击展开逐项交叉验证对比表"><span>5. 交叉验算 (vs float64)</span><strong id="stepVerify">—</strong></li>
+      </ol>
+
+      <!-- 三栏代码预览区 -->
+      <div class="code-grid" id="codeGrid">
+        <!-- 栏 1: C 程序 -->
+        <div class="code-pane" data-pane="c">
+          <div class="pane-bar">
+            <div class="pane-title">
+              <strong>1. C 程序</strong>
+              <select id="cVariant" aria-label="C 视图选择">
+                <option value="params" selected>params_gen.h (点参数定位立即数)</option>
+                <option value="c">simple_spice_gen.c (完整源码)</option>
+              </select>
+            </div>
+            <div class="pane-actions">
+              <a id="openCLink" class="link-btn disabled" target="_blank" rel="noopener">新窗口打开</a>
+              <a id="dlCLink" class="link-btn disabled">下载</a>
+              <button type="button" class="copy-btn" data-copy="c">复制</button>
+            </div>
+          </div>
+          <div class="code-scroll" id="cView"><div class="code-empty">运行后显示实时生成的 C 参数常量与源码</div></div>
+        </div>
+
+        <!-- 栏 2: RISC-V 汇编 -->
+        <div class="code-pane" data-pane="asm">
+          <div class="pane-bar">
+            <div class="pane-title">
+              <strong>2. RISC-V 汇编</strong>
+              <select id="asmVariant" aria-label="汇编视图选择">
+                <option value="dis" selected>反汇编 (联动 PC)</option>
+                <option value="asm">simple_spice.s (GCC 原始)</option>
+              </select>
+            </div>
+            <div class="pane-actions">
+              <a id="openAsmLink" class="link-btn disabled" target="_blank" rel="noopener">新窗口打开</a>
+              <a id="dlAsmLink" class="link-btn disabled">下载</a>
+              <button type="button" class="copy-btn" data-copy="asm">复制</button>
+            </div>
+          </div>
+          <div class="code-scroll" id="asmView"><div class="code-empty">运行后显示 GCC 生成的汇编与 lui/addi 立即数指令</div></div>
+        </div>
+
+        <!-- 栏 3: 32位机器码 -->
+        <div class="code-pane" data-pane="hex">
+          <div class="pane-bar">
+            <div class="pane-title">
+              <strong>3. 32 位机器码</strong>
+              <span class="pane-meta" id="hexMeta">0 words</span>
+            </div>
+            <div class="pane-actions">
+              <a id="openHexLink" class="link-btn disabled" target="_blank" rel="noopener">打开 Hex</a>
+              <a id="dlBinLink" class="link-btn disabled">下载 .bin</a>
+              <button type="button" class="copy-btn" data-copy="hex">复制</button>
+            </div>
+          </div>
+          <div class="code-scroll" id="hexView"><div class="code-empty">运行后显示下发至 FPGA IMEM 的 32 位机器码</div></div>
+        </div>
+      </div>
+    </section>
 
     <!-- 底部：紧凑硬件状态条 + 折叠校验详情 -->
     <section class="panel hardware">
@@ -107,8 +211,8 @@
           <span>周期 <strong id="cycles">—</strong></span>
           <span>100 MHz 耗时 <strong id="elapsed">—</strong></span>
           <span>镜像 <strong id="words">—</strong></span>
-          <span><span id="timeLabel">仿真耗时</span> <strong id="wall">—</strong></span>
-          <span id="boardEvidence" hidden>
+          <span><span id="timeLabel">编译+串口总耗时</span> <strong id="wall">—</strong></span>
+          <span id="boardEvidence">
             <span class="sep">|</span>
             <strong id="linkInfo">—</strong>
             <span>nonce <strong id="nonceValue">—</strong></span>
@@ -119,14 +223,15 @@
         <span class="acc" id="accuracy">待运行</span>
       </div>
 
-      <details class="hw-details">
-        <summary>校验详情（精度对比 · 内存数据 · UART 报文）</summary>
+      <details class="hw-details" id="hwDetails">
+        <summary>交叉验证详情（RISC-V binary32 vs Python float64 逐项误差 · UART 签名 · 内存字）</summary>
         <div class="detail-body">
-          <div id="uartFramesWrap" hidden>
-            <h4>UART 收发报文与 CRC-16</h4>
+          <div id="uartFramesWrap">
+            <h4>UART 收发报文与 CRC-16 (CMD 0x02 LOAD_IMEM_AND_RUN)</h4>
             <pre id="frames"></pre>
           </div>
-          <h4>逐项精度对比（RISC-V binary32 vs Python float64）</h4>
+          <h4 id="compareSection">逐项精度对比（RISC-V binary32 vs Python float64）</h4>
+          <p class="xcheck-explain">主界面与电路图全部数值均由 Basys3 自研 RISC-V CPU（IEEE-754 单精度 binary32）实时计算；下表由后端独立采用三节点 KCL 矩阵（float64 双精度）重新验算，工作区一致且 17 项相对误差 &lt; 1e-4 判为通过。</p>
           <div class="tablewrap">
             <table>
               <thead>
@@ -140,7 +245,7 @@
               <tbody id="comparison"></tbody>
             </table>
           </div>
-          <h4>原始内存字（IEEE-754 / uint32）</h4>
+          <h4>原始参数与输出内存字（IEEE-754 / uint32）</h4>
           <pre id="raw">等待 CPU 执行</pre>
         </div>
       </details>
