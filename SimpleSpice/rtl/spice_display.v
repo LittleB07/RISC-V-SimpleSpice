@@ -1,12 +1,12 @@
 `timescale 1ns / 1ps
-// 4-digit 7-segment display with active-low decimal point (dp, Basys3 V7).
-// SW[1:0] modes:
-//   00: CPU execution cycles (0000..9999, no decimal point)
-//   01: Voltage gain Av with auto-ranging decimal point & minus sign for inverting gain
-//       (e.g. CC: 0.985, CE unbypassed: -1.85, CE bypassed: -81.4, CB: 81.45 / 152.3)
-//   10: Input resistance Ri in kOhm with auto-ranging decimal point (e.g. 2.400, 67.80, 152.3)
-//   11: Output resistance Ro in kOhm with auto-ranging decimal point (e.g. 0.048, 2.150)
-// In CUTOFF (status=1) or SATURATION (status=2), modes 01/10/11 show "1---" / "2---".
+// Basys3 四位七段数码管显示模块，小数点 dp 接 V7 引脚，低电平点亮。
+// 拨码开关 SW[1:0] 选择显示内容
+//   00  显示 CPU 执行周期数，范围为 0000 到 9999，不显示小数点。
+//   01  显示电压增益 Av，自动选择小数点位置，负增益占用最左一位显示负号。
+//       例如共集显示 0.985，共射显示 -1.85 或 -81.4，共基显示 81.45。
+//   10  显示输入电阻 Ri，单位为千欧，自动选择小数点位置。
+//   11  显示输出电阻 Ro，单位为千欧，自动选择小数点位置。
+// 在增益和电阻模式下，截止区显示 1---，饱和区显示 2---。
 module spice_display(
     input         clk,
     input         done,
@@ -23,7 +23,7 @@ module spice_display(
     (* ASYNC_REG="TRUE" *) reg [1:0] sw_meta=0, mode=0;
     always @(posedge clk) begin sw_meta<=sw; mode<=sw_meta; end
 
-    // Stage 1: mux selected value and compute mantissa * 1000 for Av (registered for 100 MHz timing)
+    // 第一级选择待显示的数据。增益的尾数乘以 1000 后寄存，缩短组合逻辑路径。
     reg [31:0] s1_raw=0;
     reg [1:0]  s1_mode=0;
     reg [33:0] s1_prod=0;
@@ -31,12 +31,25 @@ module spice_display(
     reg [7:0]  s1_exp=0;
     reg        s1_sign=0;
 
-    // Stage 2: shifted 24-bit integer scaled by 1000 (for Av: |Av|*1000; for Ri/Ro: R_ohm = R_kohm*1000)
-    reg [23:0] s2_scaled=0;
-    reg [1:0]  s2_mode=0;
-    reg        s2_sign=0;
+    // 第二级保留一位舍入判断位。增益取 2000 倍绝对值后向下取整。
+    // 电阻输入单位为欧姆，显示单位为千欧，因此只需将输入电阻乘以 2 后向下取整。
+    reg [24:0] s2_twice=0;
+    reg [1:0] s2_mode=0;
+    reg s2_sign=0;
 
-    // Stage 3: 24-cycle shift-add-3 binary-to-BCD producing 7 decimal digits (d6..d0 = d6 d5 d4 d3 . d2 d1 d0)
+    wire [23:0] whole = s2_twice[24:1];
+    // whole 的单位是显示值的千分之一。保留整数、一位或两位小数时，分别加 500、50 或 5。
+    // 保留三位小数时，最低位为 1 表示余量至少为 0.0005，此时加 1。周期数无需舍入。
+    // 先对绝对值加偏移量，再转成 BCD 码并选取显示位。例如 99.998 进位后显示 100.0。
+    wire [23:0] bias =
+        (s2_mode == 2'd0) ? 24'd0 :
+        (whole >= (s2_sign ? 24'd100000 : 24'd1000000)) ? 24'd500 :
+        (whole >= (s2_sign ? 24'd10000  : 24'd100000))  ? 24'd50 :
+        (s2_sign || whole >= 24'd10000) ? 24'd5 :
+        {23'd0, s2_twice[0]};
+    wire [23:0] biased = whole + bias;
+
+    // 第三级用 24 个时钟周期完成二进制转 BCD。每次移位前，各位中大于等于 5 的数字先加 3。
     reg [1:0]  conv_mode=0;
     reg        conv_sign=0;
     reg [23:0] binary=0;
@@ -45,7 +58,7 @@ module spice_display(
     reg [4:0]  remaining=0;
 
     reg [15:0] digits=16'hffff;
-    reg [3:0]  dp_mask=4'b0000; // active-high bit per digit (bit 3=leftmost, bit 0=rightmost)
+    reg [3:0]  dp_mask=4'b0000; // 掩码位为 1 时点亮对应小数点，位 3 在最左侧，位 0 在最右侧。
     reg [16:0] scan=0;
 
     wire [31:0] mux_raw = (mode == 2'd1) ? av :
@@ -61,19 +74,12 @@ module spice_display(
                 adjusted[4*i +: 4] = bcd[4*i +: 4] + 4'd3;
     end
 
-    // Intermediate combinational shift for Stage 2
-    reg [33:0] av_shifted;
-    reg [23:0] r_shifted;
-    reg [5:0]  av_shift_amt;
-    reg [4:0]  r_shift_amt;
-
-    always @* begin
-        av_shift_amt = 8'd150 - s1_exp; // valid when 117 <= s1_exp <= 140 (10..33)
-        av_shifted   = ((s1_prod >> (av_shift_amt - 6'd1)) + 34'd1) >> 1;
-        r_shift_amt  = 8'd150 - s1_exp; // valid when 127 <= s1_exp <= 150 (0..23)
-        r_shifted    = (r_shift_amt == 5'd0) ? s1_mant :
-                       (((s1_mant >> (r_shift_amt - 5'd1)) + 24'd1) >> 1);
-    end
+    // 规格化浮点数的绝对值等于 24 位尾数整数乘以 2 的 (指数域 - 150) 次方。
+    // 少右移一位以保留舍入判断位。电阻指数域为 150 时改为左移一位。
+    wire [5:0] shift_amt = 8'd149 - s1_exp;
+    wire [33:0] av_twice = s1_prod >> shift_amt;
+    wire [24:0] r_twice = (s1_exp == 8'd150) ?
+                          {s1_mant, 1'b0} : ({1'b0, s1_mant} >> shift_amt);
 
     wire [3:0] d6 = bcd[27:24];
     wire [3:0] d5 = bcd[23:20];
@@ -86,7 +92,7 @@ module spice_display(
     always @(posedge clk) begin
         scan <= scan + 1'b1;
 
-        // Stage 1
+        // 第一级锁存显示模式、原始数据、符号、指数和尾数乘积。
         s1_mode <= mode;
         s1_raw  <= mux_raw;
         s1_mant <= mux_mant;
@@ -94,34 +100,33 @@ module spice_display(
         s1_sign <= (mode == 2'd1) ? mux_raw[31] : 1'b0;
         s1_prod <= mux_mant * 10'd1000;
 
-        // Stage 2
+        // 第二级先判断是否超出显示范围，再截取所需位宽，避免大数截断后变成小数。
         s2_mode <= s1_mode;
         s2_sign <= s1_sign;
         if (s1_mode == 2'd0) begin
-            s2_scaled <= (s1_raw > 32'd9999) ? 24'd9999 : s1_raw[23:0];
+            s2_twice <= (s1_raw > 32'd9999) ? 25'd19998 : {s1_raw[23:0], 1'b0};
         end else if (s1_mode == 2'd1) begin
-            // |Av| * 1000
-            if (s1_exp < 8'd117)
-                s2_scaled <= 24'd0;
-            else if (s1_exp >= 8'd141 || av_shifted > 34'd9999000)
-                s2_scaled <= 24'd9999000;
+            if (s1_exp < 8'd116)
+                s2_twice <= 25'd0;
+            else if (s1_exp >= 8'd141 || av_twice > 34'd19998000)
+                s2_twice <= 25'd19998000;
             else
-                s2_scaled <= av_shifted[23:0];
+                s2_twice <= av_twice[24:0];
         end else begin
-            // Ri / Ro in Ohms (= kOhm * 1000)
-            if (s1_exp < 8'd127)
-                s2_scaled <= 24'd0;
-            else if (s1_exp >= 8'd151 || r_shifted > 24'd9999000)
-                s2_scaled <= 24'd9999000;
+            if (s1_exp < 8'd126)
+                s2_twice <= 25'd0;
+            else if (s1_exp >= 8'd151 || r_twice > 25'd19998000)
+                s2_twice <= 25'd19998000;
             else
-                s2_scaled <= r_shifted;
+                s2_twice <= r_twice;
         end
 
-        // Stage 3: Double-dabble BCD + auto-ranging formatter
+        // 第三级启动下一轮 BCD 转换，同时用上一轮的转换结果更新显示。
         if (remaining == 5'd0) begin
             conv_mode <= s2_mode;
-            conv_sign <= s2_sign && (s2_scaled != 24'd0);
-            binary    <= s2_scaled;
+            conv_sign <= s2_sign && (whole >= 24'd5);
+            // 负增益的绝对值小于 0.005 时，直接显示 0.000，避免显示负零。
+            binary    <= (s2_sign && whole < 24'd5) ? 24'd0 : biased;
             remaining <= 5'd24;
             bcd       <= 28'd0;
 
@@ -129,41 +134,41 @@ module spice_display(
                 digits  <= 16'hffff;
                 dp_mask <= 4'b0000;
             end else if (conv_mode == 2'd0) begin
-                // Cycles: 0000..9999
+                // 周期数按四位整数显示，超过上限时显示 9999。
                 digits  <= (|bcd[27:16]) ? 16'h9999 : bcd[15:0];
                 dp_mask <= 4'b0000;
             end else if (status != 2'd0) begin
-                // CUTOFF (1---) or SATURATION (2---)
+                // 截止区显示 1---，饱和区显示 2---。
                 digits  <= {2'b00, status, 12'hfff};
                 dp_mask <= 4'b0000;
             end else if (conv_mode == 2'd1 && conv_sign) begin
-                // Negative gain: reserve leftmost digit for '-'
+                // 负增益的最左一位显示负号，其余三位显示数值。
                 if (d6 != 4'd0) begin
-                    digits  <= 16'hf999;        // -999 (saturate)
+                    digits  <= 16'hf999;        // 超出负增益量程，固定显示 -999
                     dp_mask <= 4'b0000;
                 end else if (d5 != 4'd0) begin
-                    digits  <= {4'hf, d5, d4, d3}; // -XXX
+                    digits  <= {4'hf, d5, d4, d3}; // 三位整数，例如 -123
                     dp_mask <= 4'b0000;
                 end else if (d4 != 4'd0) begin
-                    digits  <= {4'hf, d4, d3, d2}; // -XX.X
+                    digits  <= {4'hf, d4, d3, d2}; // 保留一位小数，例如 -87.2
                     dp_mask <= 4'b0010;
                 end else begin
-                    digits  <= {4'hf, d3, d2, d1}; // -X.XX
+                    digits  <= {4'hf, d3, d2, d1}; // 保留两位小数，例如 -1.86
                     dp_mask <= 4'b0100;
                 end
             end else begin
-                // Positive gain |Av| OR resistance in kOhm (Ri, Ro): 4 digits auto-ranged
+                // 非负增益和电阻可使用全部四位，根据进位后的最高非零位选择小数点位置。
                 if (d6 != 4'd0) begin
-                    digits  <= {d6, d5, d4, d3}; // XXXX
+                    digits  <= {d6, d5, d4, d3}; // 四位整数，例如 1234
                     dp_mask <= 4'b0000;
                 end else if (d5 != 4'd0) begin
-                    digits  <= {d5, d4, d3, d2}; // XXX.X
+                    digits  <= {d5, d4, d3, d2}; // 保留一位小数，例如 152.4
                     dp_mask <= 4'b0010;
                 end else if (d4 != 4'd0) begin
-                    digits  <= {d4, d3, d2, d1}; // XX.XX
+                    digits  <= {d4, d3, d2, d1}; // 保留两位小数，例如 12.35
                     dp_mask <= 4'b0100;
                 end else begin
-                    digits  <= {d3, d2, d1, d0}; // X.XXX
+                    digits  <= {d3, d2, d1, d0}; // 保留三位小数，例如 0.985
                     dp_mask <= 4'b1000;
                 end
             end
@@ -176,7 +181,7 @@ module spice_display(
 
     wire [1:0] active_digit = scan[16:15];
     assign an = ~(4'b0001 << active_digit);
-    assign dp = ~dp_mask[active_digit]; // Basys3 dp is active-low (0 = lit)
+    assign dp = ~dp_mask[active_digit]; // Basys3 的小数点低电平有效，因此将掩码取反
 
     always @* case (digits[active_digit*4 +: 4])
         4'd0: seg = 7'h40;
@@ -189,6 +194,6 @@ module spice_display(
         4'd7: seg = 7'h78;
         4'd8: seg = 7'h00;
         4'd9: seg = 7'h10;
-        default: seg = 7'h3f; // '-'
+        default: seg = 7'h3f; // 只点亮中间横段，显示短横线或负号
     endcase
 endmodule
