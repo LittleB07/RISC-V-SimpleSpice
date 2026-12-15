@@ -28,7 +28,7 @@ begin
     valid[PC[7:2]]<=1;
     if(!valid[PC[7:2]]||tag[PC[7:2]]!=PC[31:8])counter[PC[7:2]]<=branch_en?2'b10:2'b01;//此处没有有效数据，或者当前位置的数据是其他指令（tag不同）的，如果跳就是10否则01
     else if(branch_en&&(counter[PC[7:2]]!=2'b11))counter[PC[7:2]]<=counter[PC[7:2]]+2'b01;// 分支实际跳转时，计数器加一，最大值为 3。
-    else if((!branch)&&(counter[PC[7:2]]!=2'b00))counter[PC[7:2]]<=counter[PC[7:2]]-2'b01;// 外层已经要求 branch 有效，这里的 !branch 条件无法成立，计数器不会在此递减。
+    else if((!branch_en)&&(counter[PC[7:2]]!=2'b00))counter[PC[7:2]]<=counter[PC[7:2]]-2'b01;// 分支实际不跳转时，计数器减一，最小值为 0。
     end
 end
 assign PCtarget=valid[PCF[7:2]]&&(tag[PCF[7:2]]==PCF[31:8])&&counter[PCF[7:2]][1]?RAM[PCF[7:2]]:PCplus4F;
