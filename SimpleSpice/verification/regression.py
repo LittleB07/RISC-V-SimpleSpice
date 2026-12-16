@@ -47,7 +47,7 @@ def main():
     for name,changes,expected in CASES:
         p = dict(BASE,**changes)
         try:
-            d = post(args.url,p)
+            d = post(args.url, dict(mode='xsim', params=p))
             passed = d['passed'] and d['status']==expected
             maximum = max(r['error'] or 0 for r in d['rows'])
             overview.append(f"| {name} | {d['status']} | {d['cycles']} | {maximum:.3g} | {d['seconds']:.2f} | {'通过' if passed else '失败'} |")

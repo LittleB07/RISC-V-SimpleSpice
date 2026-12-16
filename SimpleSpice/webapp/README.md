@@ -1,6 +1,6 @@
 # SimpleSpice 使用说明
 
-在工程根目录执行以下命令，再在浏览器打开 [本地电路分析页面](http://127.0.0.1:8765/)。
+在 `SimpleSpice` 目录执行以下命令，再在浏览器打开 [本地电路分析页面](http://127.0.0.1:8765/)。
 
 ```powershell
 .\webapp\run_webapp.ps1
@@ -10,7 +10,11 @@
 
 ## 编译和复测
 
-以下命令均从独立的 `Projects/SimpleSpice` 目录执行。默认从同级 `../RISC-V-SimpleSpice/RISCV_CPU.srcs/sources_1/new` 读取 CPU RTL。可以设置 `$env:CPU_ROOT` 为另一个 CPU 工程根目录，支持绝对路径及相对于 SimpleSpice 的路径。固件使用本目录的 `software/startup.S`，本地编译和串口下载均可独立于 CPU 源文件执行。
+以下命令均从仓库的 `SimpleSpice` 目录执行。默认使用同一仓库下的 `Project5/Project5.srcs/sources_1/new`。也可以用 `CPU_ROOT` 指定 CPU 工程目录。
+
+网页每次运行只生成 `build/latest/params_gen.h`，其中包含 13 个参数宏和防止常量折叠的 `image_operand`。GCC 直接使用 `software/` 下的静态 C 文件、启动文件和链接脚本。请勿在 `software/` 放置同名参数头文件。旧版构建目录中的源码副本不参与编译。下载菜单中的 C 源码取自 `software/simple_spice.c`，其他五项取自 `build/latest/`。
+
+网页运行需要 RISC-V GCC。重启 Python 服务并刷新网页即可，不需要更新位流。单独执行 `software/build_simple_spice.ps1` 时会用回归测试的默认 CE 参数调用同一编译器，并更新 Vivado 使用的默认初始化镜像。网页运行不会更新该镜像。
 
 ### 在 Basys3 上执行
 
@@ -19,7 +23,7 @@
 3. 选择一个放大器预设并点击 **在 Basys3 上运行**。核对网页显示的串口、波特率、周期和签名，再展开 TX/RX 报文。切换到 XSim 可以用相同参数核对结果和周期。网页中的指令字数来自本地镜像。
 4. 现场演示时，保持元件参数不变并连续运行两次，观察两个随机 nonce 和各自的 CPU 签名。按住板上的 BTNC，再点击运行并保持按住超过两秒，网页应报告接收超时。释放 BTNC，重新点击即可再次运行。建议同时观察 LED、数码管以及实际使用的位流文件。
 
-从工程根目录执行以下命令可重建位流并运行串口波形测试。实现脚本在独立目录暂存 SimpleSpice 机器码，100 MHz 建立和保持时间均满足要求后生成位流。
+从 `SimpleSpice` 目录执行以下命令可重建位流并运行串口波形测试。实现脚本在独立目录暂存 SimpleSpice 机器码，100 MHz 建立和保持时间均满足要求后生成位流。
 
 ```powershell
 .\software\build_simple_spice.ps1
@@ -33,26 +37,28 @@ python -B verification/uart_waveform.py
 
 ### UART 帧与板上显示
 
-串口为 115200 bps、8N1。所有 32 位字和帧尾 CRC 使用小端序。CRC-16/CCITT-FALSE 的初值为 0xFFFF，多项式为 0x1021，无反射，最终异或值为零。CRC 覆盖帧头之后的负载。请求的 60 字节依次为 `AA 55 | nonce | 13 个原有输入字 | CRC16`。响应的 88 字节依次为 `55 AA | elapsed_cycles | 20 个输出字 | CRC16`。
+串口为 115200 bps、8N1。所有 32 位字和帧尾 CRC 使用小端序。CRC-16/CCITT-FALSE 的初值为 0xFFFF，多项式为 0x1021，无反射，最终异或值为零。CRC 覆盖帧头之后的负载。请求为 `AA 55 | 02 | 字数(uint16) | nonce | N 个机器码字 | CRC16`，共 11+4N 字节。响应的 88 字节依次为 `55 AA | elapsed_cycles | 20 个输出字 | CRC16`。
 
 中央按键通过同步器冻结 CPU 并中止收发。LED0 表示 CPU 完成，LED1 将串口活动脉冲展宽至约 50 ms，LED2 表示 ACTIVE，LED3 表示接收校验或帧格式错误。有效请求或复位清除错误灯。
 
 | SW1、SW0 | 四位数码管 |
 |---|---|
 | 00 | 本次执行周期的十进制数值，上限 9999 |
-| 01 | 首位为工作区编号，其余三位为电压增益绝对值的整数部分，上限 999 |
-| 10 | 输入电阻的整数百欧数，上限 9999 |
-| 11 | 输出电阻的整数百欧数，上限 9999 |
+| 01 | 电压增益，负号占一位，自动选择小数点位置 |
+| 10 | 输入电阻（千欧），自动选择小数点位置 |
+| 11 | 输出电阻（千欧），自动选择小数点位置 |
 
-截止、饱和时交流指标显示横线。计数从 CPU 释放复位后的第一个上升沿开始，包含写入完成标志的上升沿。电脑打开串口、发送和接收报文的耗时另行统计。
+截止、饱和时交流指标分别显示 1--- 和 2---。计数从 CPU 释放复位后的第一个上升沿开始，包含写入完成标志的上升沿。电脑打开串口、发送和接收报文的耗时另行统计。
 
 固件在写入完成标志前执行 `nonce ^ status ^ raw_Av ^ raw_Ri ^ raw_Ro ^ MAGIC`，其中三个浮点量直接使用内存中的 32 位字。主机用本次随机 nonce 和实收数据重算签名。这个检查可以识别旧响应；具有协议知识的设备也能计算相同的异或值。判断计算来源还依赖受信任的位流、物理端口、按键实验及板上和仿真结果的逐字核对。
 
-环境为 Windows、Python 3.10 或更新版本和 Vivado 2019.1。XSim 后端和参考程序使用 Python 标准库，真机串口模式使用 pyserial。已有机器码可以直接运行。修改 C 程序或头文件后，请重新编译。
+环境为 Windows、Python 3.10 或更新版本和 Vivado 2019.1。XSim 后端和参考程序使用 Python 标准库，真机串口模式使用 pyserial。网页每次运行都重新编译。
 
 ```powershell
 .\software\build_simple_spice.ps1
 .\webapp\run_webapp.ps1
+# 仅验证编译器、参数差异和六个下载接口，无需板卡或 Vivado
+python -B verification/test_compiler.py
 # 在另一个 PowerShell 窗口执行回归
 python -B verification/regression.py --report verification/results.md
 # 单独验证指令审计、输入范围和真实 CPU 超时处理
@@ -63,7 +69,7 @@ python -B verification/test_driver.py
 
 `startup.S` 从地址零开始执行，设置 `sp=4096` 后调用 C 入口。链接脚本限制指令空间，禁止需要另外初始化的数据段。编译脚本生成 ELF、BIN、反汇编和逐字十六进制镜像；检查运行库符号，并对每个指令字的操作码、功能位和浮点舍入位进行白名单检查。当前反汇编器在整数架构声明下可能用 `.insn` 显示浮点指令。审计直接解码对应的 32 位字。
 
-后端在 `build/sim/simple_spice/` 中加载镜像并保存快照、输入、输出和 `spice.log`。快照键包含 RTL、专用仿真顶层、机器码和 Vivado 工具路径及时间戳。首次执行会编译和展开 RTL，后续请求复用快照。服务在多个请求之间串行使用仿真目录。每次仿真都要重新写入输入、启动 XSim 并观察处理器写入完成标志。超过 50,000 个时钟周期时，仿真顶层终止运行。页面显示仿真器错误日志。
+后端在 `build/sim/simple_spice/` 中加载镜像并保存快照、输入、输出和 `spice.log`。快照键包含 RTL、专用仿真顶层和 Vivado 工具路径及时间戳。首次执行会编译和展开 RTL，后续请求复用快照。服务在多个请求之间串行使用仿真目录。每次仿真都要重新写入指令镜像和 nonce、启动 XSim 并观察处理器写入完成标志。超过 50,000 个时钟周期时，仿真顶层终止运行。页面显示仿真器错误日志。
 
 ## 直流模型
 
@@ -99,9 +105,8 @@ $$R_{out,c}(Z_e,Z_b)=\left[1/R_C+g_o(1+u)/(1+g_oZ_e+(1+\beta)u)\right]^{-1}.$$
 
 | 起始地址 | 内容（按照地址递增） |
 |---|---|
-| `0x100` | `topology`（CE=0、CB=1、CC=2）、`bypass_ce`（0/1），均为 uint32 |
-| `0x108` | `Vcc Rb1 Rb2 Rc Re Rl Rs beta Vbe Vt Va`，binary32 |
-| `0x134` | uint32 随机 nonce，通过请求帧的首个负载字传入 |
+| `0x100` | 保留 13 个字。电路参数编入指令，CPU 不从此处读取参数 |
+| `0x134` | uint32 随机 nonce，由 UART 桥写入 |
 | `0x200` | `status`，uint32，ACTIVE=0、CUTOFF=1、SATURATION=2 |
 | `0x204` | `Vth Rth Ib Ic Ie Vb Ve Vc Vce gm rpi re ro Av Avs Ri Ro`，binary32 |
 | `0x248` | 输出魔数 `0x53504345` |
@@ -110,7 +115,7 @@ $$R_{out,c}(Z_e,Z_b)=\left[1/R_C+g_o(1+u)/(1+g_oZ_e+(1+\beta)u)\right]^{-1}.$$
 
 100 MHz 折算时间等于周期数除以 100，单位为微秒。XSim 模式额外显示仿真调用耗时，Basys3 模式额外显示串口通信总耗时。
 
-## 实测记录
+## 旧版实测记录（不代表当前编译结果）
 
 UART 波形测试使用主机实时生成的随机数，串口收发均按每位 868 个 100 MHz 时钟周期仿真。仿真顶层用第二个独立 CPU 实例读取同一组输入，核对全部 20 个输出字和执行周期。主机解码器另行核验实收字节的 CRC 和签名。下表记录迁移前的一次 XSim 测试。每次重新运行会生成新的 nonce 和签名。
 

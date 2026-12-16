@@ -36,15 +36,14 @@ class DriverTests(unittest.TestCase):
         engine.SIM_ROOT.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=engine.SIM_ROOT) as tmp:
             directory = Path(tmp)
-            image = directory/"loop.txt"
-            image.write_text("0000006f\n", encoding="ascii")  # jal x0,0
-            with patch.object(engine,"IMAGE",image), patch.object(engine,"WORK",directory), \
+            loop = dict(image_bytes=b'0000006f\n')  # jal x0,0
+            with patch.object(engine, "compile_for_params", return_value=loop), patch.object(engine,"WORK",directory), \
                     ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
                 worker = threading.Thread(target=server.serve_forever)
                 worker.start()
                 try:
                     with self.assertRaises(RuntimeError) as caught:
-                        post(f"http://127.0.0.1:{server.server_port}", BASE)
+                        post(f"http://127.0.0.1:{server.server_port}", dict(mode="xsim", params=BASE))
                     self.assertIsInstance(caught.exception.__cause__, HTTPError)
                     self.assertEqual(caught.exception.__cause__.code, 500)
                     error = json.loads(str(caught.exception))

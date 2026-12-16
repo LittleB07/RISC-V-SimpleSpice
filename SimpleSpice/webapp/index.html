@@ -93,7 +93,7 @@
           <div><span>输出电阻 Rₒ</span><strong id="rout">—</strong></div>
         </div>
 
-        <p id="notice" aria-live="polite">点击左侧按钮：现场生成 C → 编译汇编与机器码 → 刷入 IMEM 执行。</p>
+        <p id="notice" aria-live="polite">点击左侧按钮：现场生成参数头文件 → 编译汇编与机器码 → 刷入 IMEM 执行。</p>
 
         <div class="kv-group">
           <h3>直流工作点</h3>
@@ -139,7 +139,7 @@
 
       <!-- 流水线步骤条 -->
       <ol class="pipeline-steps" id="pipelineSteps">
-        <li data-step="gen"><span>1. 生成 C 参数</span><strong id="stepGen">—</strong></li>
+        <li data-step="gen"><span>1. 生成参数头文件</span><strong id="stepGen">—</strong></li>
         <li data-step="compile"><span>2. GCC 编译</span><strong id="stepCompile">—</strong></li>
         <li data-step="audit"><span>3. 白名单 &amp; .rodata=0</span><strong id="stepAudit">—</strong></li>
         <li data-step="exec"><span id="stepExecLabel">4. UART 刷入 IMEM 执行</span><strong id="stepExec">—</strong></li>
@@ -155,7 +155,7 @@
               <strong>1. C 程序</strong>
               <select id="cVariant" aria-label="C 视图选择">
                 <option value="params" selected>params_gen.h (点参数定位立即数)</option>
-                <option value="c">simple_spice_gen.c (完整源码)</option>
+                <option value="c">simple_spice.c (完整源码)</option>
               </select>
             </div>
             <div class="pane-actions">
@@ -164,7 +164,7 @@
               <button type="button" class="copy-btn" data-copy="c">复制</button>
             </div>
           </div>
-          <div class="code-scroll" id="cView"><div class="code-empty">运行后显示实时生成的 C 参数常量与源码</div></div>
+          <div class="code-scroll" id="cView"><div class="code-empty">运行后显示动态参数头文件与静态 C 源码</div></div>
         </div>
 
         <!-- 栏 2: RISC-V 汇编 -->

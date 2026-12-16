@@ -257,7 +257,7 @@ function renderProgramChain() {
     setLink($('dlBinLink'), art?.links.bin, true);
 
     if (!art) {
-        $('cView').innerHTML = '<div class="code-empty">运行后显示实时生成的 C 参数常量与源码</div>';
+        $('cView').innerHTML = '<div class="code-empty">运行后显示动态参数头文件与静态 C 源码</div>';
         $('asmView').innerHTML = '<div class="code-empty">运行后显示 GCC 生成的汇编与 lui/addi 立即数指令</div>';
         $('hexView').innerHTML = '<div class="code-empty">运行后显示下发至 FPGA IMEM 的 32 位机器码</div>';
         $('hexMeta').textContent = '0 words';
@@ -661,13 +661,13 @@ function render() {
     $('rout').title = v.Ro != null ? `${v.Ro} Ω` : '';
 
     $('notice').textContent =
-        busy ? '正在生成 C → GCC 编译 → 刷入 IMEM 执行…'
+        busy ? '正在生成参数头文件 → GCC 编译 → 刷入 IMEM 执行…'
              : d ? ({
                  ACTIVE : '放大区 · 中频小信号模型有效。',
                  CUTOFF : '截止区 · 偏置电压不足，晶体管电流为零。',
                  SATURATION : '饱和区 · 按 VCE = 0.2 V 求解直流工作点，线性增益无效。'
              }[d.status])
-                 : '点击运行：生成 C → 编译汇编与机器码 → 经串口刷入 Basys3 执行。';
+                 : '点击运行：生成参数头文件 → 编译汇编与机器码 → 经串口刷入 Basys3 执行。';
 
     for (const [target, keys] of [[ 'dc', [ 'Ib', 'Ic', 'Ie', 'Vce' ] ],
                                   [ 'ac', [ 'gm', 'rpi', 're', 'ro' ] ]]) {

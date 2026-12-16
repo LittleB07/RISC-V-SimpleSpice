@@ -2,7 +2,6 @@
 from contextlib import contextmanager
 import hashlib
 import math
-import msvcrt
 import os
 from pathlib import Path
 import re
@@ -101,6 +100,7 @@ def pack_inputs(p):
 
 @contextmanager
 def simulation_lock():
+    import msvcrt  # Only the Windows XSim driver needs this lock.
     WORK.mkdir(parents=True, exist_ok=True)
     with (WORK / 'run.lock').open('a+b') as lock:
         lock.seek(0)
@@ -136,13 +136,12 @@ def command(name, args, timeout):
     return log
 
 
-def execute(raw, nonce, image_bytes=None):
+def execute(nonce, image_bytes):
     with simulation_lock():
         sources = sorted(RTL.glob('*.v'))
         if not (RTL / 'top.v').is_file():
             raise FileNotFoundError(f'找不到 CPU 顶层文件 {RTL / "top.v"}，请检查 CPU_ROOT。')
-        image = image_bytes if image_bytes is not None else IMAGE.read_bytes()
-        tokens = image.split()
+        tokens = image_bytes.split()
         if not all(re.fullmatch(rb'[0-9a-fA-F]{8}', word) for word in tokens):
             raise RuntimeError('指令镜像包含无效的 32 位十六进制字')
         code = [int(x, 16) for x in tokens]
@@ -159,13 +158,14 @@ def execute(raw, nonce, image_bytes=None):
         reuse = (stamp.exists() and stamp.read_text() == key and
                  (WORK / 'xsim.dir/spice/xsimk.exe').exists())
         for name in ('simple_spice_riscvtest.txt', 'riscvtest.txt'):
-            (WORK / name).write_bytes(image)
+            (WORK / name).write_bytes(image_bytes)
         if not reuse:
             stamp.unlink(missing_ok=True)
             command('xvlog', ['--relax', *sources], 120)
             command('xvlog', ['-sv', BENCH, NONCE_BENCH], 120)
             command('xelab', ['--relax', 'tb_spice_nonce', '-s', 'spice'], 180)
             stamp.write_text(key)
+        # The unchanged simulation bench expects 13 unused words before nonce.
         (WORK / 'spice_input.hex').write_text('\n'.join(['00000000'] * 13) + '\n', encoding='ascii')
         output = WORK / 'spice_output.txt'
         (WORK / 'nonce.hex').write_text(f'{nonce:08x}\n', encoding='ascii')
@@ -295,7 +295,7 @@ def analyze(payload, mode='basys3', port=None):
     t_exec_start = time.monotonic()
     trace = None
     if mode == 'xsim':
-        cycles, out, count, reused, snapshot = execute(raw, nonce, image_bytes=compiled['image_bytes'])
+        cycles, out, count, reused, snapshot = execute(nonce, compiled['image_bytes'])
     elif mode == 'basys3':
         cycles, out, trace = transact(port, nonce, compiled['words'])
         count = len(compiled['words'])
