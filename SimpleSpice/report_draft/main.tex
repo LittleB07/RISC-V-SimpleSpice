@@ -1,0 +1,358 @@
+\documentclass[UTF8,fontset=none,11pt]{ctexart}
+\usepackage[a4paper,left=16mm,right=16mm,top=18mm,bottom=18mm,headheight=14pt,headsep=6mm,footskip=8mm]{geometry}
+\usepackage{fontspec,booktabs,tabularx,array,fancyhdr,fvextra,graphicx,caption,pdflscape,tikz,amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{Latin Modern Mono}}
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[AutoFakeBold=true]{SimSun}
+  \setCJKsansfont[AutoFakeBold=true]{SimHei}
+  \setCJKmonofont{SimSun}
+}{
+  \setCJKmainfont[BoldFont=FandolSong-Bold]{FandolSong-Regular}
+  \setCJKsansfont[BoldFont=FandolHei-Bold]{FandolHei-Regular}
+  \setCJKmonofont{FandolFang-Regular}
+}
+
+% 实验基本信息
+\newcommand{\CourseName}{数字逻辑荣誉课}
+\newcommand{\ExperimentTitle}{基于五级流水线 RISC-V CPU 的 SimpleSpice 动态编译电路分析系统}
+\newcommand{\DesignTop}{top\_uart\_spice}
+\newcommand{\SimulationTop}{tb\_uart\_spice / tb\_simple\_spice / tb\_classroom}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{5pt}
+\linespread{1.16}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\CourseName 实验报告}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\ctexset{
+  section={format=\large\bfseries\sffamily,numbering=false,beforeskip=10pt,afterskip=6pt},
+  subsection={format=\normalsize\bfseries\sffamily,numbering=false,beforeskip=7pt,afterskip=4pt}
+}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf,labelsep=space,skip=4pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% 图片不存在时仅显示占位框；提交前必须替换或删除该图。
+\newcommand{\ReportFigure}[5][width=.94\linewidth,height=55mm,keepaspectratio]{
+  \par\noindent\begin{minipage}{\linewidth}\centering
+  \IfFileExists{#2}{\includegraphics[#1]{#2}}{
+    \begin{tikzpicture}
+      \node[draw=gray,dashed,text width=.86\linewidth,minimum height=34mm,align=center,font=\small]
+      {图片待补位置\\\texttt{\detokenize{#2}}};
+    \end{tikzpicture}
+  }
+  \captionof{figure}{#3}\label{#4}
+  {\raggedright\small #5\par}
+  \end{minipage}\par\vspace{2mm}
+}
+
+% 宽波形使用横向页面；每页通常放两图。
+\newenvironment{WavePages}{
+  \clearpage
+  \newgeometry{left=16mm,right=16mm,top=16mm,bottom=16mm,headheight=14pt,headsep=6mm,footskip=8mm}
+  \pagestyle{empty}\begin{landscape}\setlength{\parskip}{3pt}
+}{
+  \end{landscape}\restoregeometry\pagestyle{fancy}
+  \setlength{\parskip}{5pt}\setlength{\headwidth}{\textwidth}
+}
+\newcommand{\WavePageTitle}[1]{
+  \noindent\hfill{\small\CourseName 实验报告}\par\section*{#1}
+}
+\newcommand{\WavePageNumber}{\vfill\noindent\hfill{\small\thepage}\par}
+
+\begin{document}
+\begin{center}{\LARGE\sffamily\ExperimentTitle}\end{center}
+\subsection*{\CourseName 实验报告（初版框架稿）}
+
+\section*{一\enspace 实验目的与内容}
+本实验围绕自研五级流水线 RISC-V 处理器核心，构建一套软硬件协同的固定拓扑三极管放大器分析系统（SimpleSpice 方案 B 动态编译版）。主要任务包括：
+\begin{enumerate}
+  \item 在 Basys 3 FPGA 上实现支持 RV32IM（45 条整数与乘除指令）及 4 条 Zfinx 单精度浮点指令（\texttt{FADD.S}、\texttt{FSUB.S}、\texttt{FMUL.S}、\texttt{FDIV.S}，复用通用整数寄存器）的五级流水线 CPU，满足数据前递、停顿控制、分支目标缓冲（BTB）与 100 MHz 时序收敛要求。
+  \item 设计面向该精简指令集的裸机 C 电路解算程序，支持分压偏置 NPN 晶体管共射（CE）、共基（CB）和共集（CC）三种拓扑的直流工作点（DC，含截止/放大/饱和区判定）与中频小信号（AC，含 $g_m,r_\pi,r_e,r_o,A_v,A_{vs},R_i,R_o$）分析。
+  \item 采用“方案 B（动态编译 + UART 灌入指令 RAM）”架构：FPGA 仅烧录一次通用位流；PC 端在参数变更时实时生成 \texttt{params\_gen.h}，经 GNU RISC-V 工具链编译静态 \texttt{simple\_spice.c} 为纯机器码并通过白名单审计，再经 115200 bps UART 覆盖写入 FPGA 可写指令存储器 \texttt{mem\_inst\_ram}，由板载 CPU 全速执行并回传结果、执行周期与动态 \texttt{nonce} 签名，同时同步驱动板载四位数码管与 LED 状态指示。
+\end{enumerate}
+
+目前系统已完成硬件 RTL 设计、100 MHz 时序收敛位流生成（WNS $+0.038\text{ ns}$，WHS $+0.034\text{ ns}$）、49 条指令定向验证、动态编译器回归测试、XSim 端到端仿真及 Basys 3 实板 UART 通信验证。本稿为初版报告框架，核心架构、接口协议、代码解析及已有实测数据已填入，后续只需补入网页与实物照片、关键仿真波形截图及本人确认的实验体会即可定稿。
+
+\section*{二\enspace 实验平台与接口约定}
+\noindent{\small\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}L@{}}
+\toprule 项目 & 配置 \\ \midrule
+开发板与 FPGA & Digilent Basys 3，Xilinx Artix-7 \texttt{xc7a35tcpg236-1} \\
+综合与仿真工具 & Xilinx Vivado 2019.1（含 XSim 行为仿真器） \\
+交叉编译与上位机 & xPack \texttt{riscv-none-elf-gcc} 15.2.0、Python 3（标准库 + \texttt{pyserial}）、浏览器前端（HTTP 本地服务端口 8765） \\
+系统时钟 & 板载晶振 100 MHz（周期 10.000 ns，约束名 \texttt{sys\_clk}） \\
+板级输入与输出 & 按键 \texttt{BTNC}（冻结/复位）、拨码开关 \texttt{sw[1:0]}、USB-UART（\texttt{RsRx}/\texttt{RsTx}，115200 bps 8N1）、4 颗 \texttt{led[3:0]}、4 位共阳极数码管（\texttt{seg[6:0]}、\texttt{dp}、\texttt{an[3:0]}） \\
+\bottomrule\end{tabularx}}
+
+系统接口采用全小端序（Little-Endian），所有浮点量以 IEEE-754 binary32 格式交互。板载控制端与指示约定如下：\texttt{BTNC} 高电平有效，经两级触发器同步为内部 \texttt{freeze} 信号，具有最高优先级；数码管段选 \texttt{seg[6:0]}、小数点 \texttt{dp} 及位选 \texttt{an[3:0]} 均为低电平有效；4 颗状态 LED 高电平点亮，分别为 \texttt{led[0]}（计算完成）、\texttt{led[1]}（串口收发活动，硬件展宽约 50 ms）、\texttt{led[2]}（处于放大区且已显示）、\texttt{led[3]}（帧格式或 CRC-16 校验错误）。
+
+\noindent{\small\begin{tabularx}{\linewidth}{@{}p{.26\linewidth}L@{}}
+\toprule 控制条件 & 对应硬件行为 \\ \midrule
+\texttt{BTNC} 按下（\texttt{freeze=1}） & 强制保持 \texttt{cpu\_reset=1}，中止串口收发并复位桥接状态机，清除完成/显示/错误标志（用于现场反证计算确实在板卡执行） \\
+\texttt{sw[1:0] = 2'b00} & 四位数码管显示本次 CPU 实际执行周期数 \texttt{elapsed\_cycles}（十进制，上限 9999，无小数点） \\
+\texttt{sw[1:0] = 2'b01} & 显示电压增益 $A_v$，自动选择小数点位置，负号占最高位（截止显示 \texttt{1---}，饱和显示 \texttt{2---}） \\
+\texttt{sw[1:0] = 2'b10} & 显示输入电阻 $R_i$（单位 $\text{k}\Omega$，自动选择小数点位置并按选中精度四舍五入） \\
+\texttt{sw[1:0] = 2'b11} & 显示输出电阻 $R_o$（单位 $\text{k}\Omega$，自动选择小数点位置并按选中精度四舍五入） \\
+\bottomrule\end{tabularx}}
+
+\newpage
+\section*{三\enspace 实验设计与模块实现}
+系统遵循“零侵入已收敛 CPU 核心”的设计原则：五级流水线核心（\texttt{datapath} 及子模块）保持不变，所有动态代码灌入、串口通信、看门狗与显示逻辑均封装在板级顶层 \texttt{\DesignTop} 中。
+
+\subsection*{1 顶层框图}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\IfFileExists{figures/top_diagram.pdf}{
+  \includegraphics[width=.94\linewidth,height=70mm,keepaspectratio]{figures/top_diagram.pdf}
+}{
+  \begin{tikzpicture}[
+    box/.style={draw,rounded corners=2pt,align=center,minimum height=11mm,font=\footnotesize,fill=white},
+    hw/.style={draw,rounded corners=2pt,align=center,minimum height=11mm,font=\footnotesize,fill=gray!8},
+    link/.style={-{Latex[length=2mm]},line width=.65pt}
+  ]
+    % PC 端
+    \node[box,text width=2.8cm] (web) at (0,0) {网页前端\\{\scriptsize \texttt{index.html / app.js}}};
+    \node[box,text width=3.1cm] (comp) at (3.7,0) {动态编译器\\{\scriptsize \texttt{compiler.py + GCC 15.2}}};
+    \node[box,text width=2.8cm] (uartpc) at (7.4,0) {串口/仿真调度\\{\scriptsize \texttt{engine.py / board\_uart}}};
+
+    % FPGA 内部
+    \node[hw,text width=2.9cm] (bridge) at (1.6,-2.7) {UART 桥接状态机\\{\scriptsize \texttt{top\_uart\_spice}}};
+    \node[hw,text width=2.6cm] (imem) at (5.2,-2.1) {可写指令 RAM\\{\scriptsize \texttt{mem\_inst\_ram} (4KB)}};
+    \node[hw,text width=2.9cm] (cpu) at (9.0,-2.7) {五级流水 RISC-V CPU\\{\scriptsize \texttt{datapath} (RV32IM+Zfinx)}};
+    \node[hw,text width=2.6cm] (dmem) at (5.2,-3.5) {数据存储器\\{\scriptsize \texttt{mem\_data} (4KB)}};
+    \node[hw,text width=2.8cm] (disp) at (1.6,-4.8) {数码管与 LED 显示\\{\scriptsize \texttt{spice\_display}}};
+
+    \begin{scope}[on background layer]
+      \node[draw=gray,dashed,inner sep=7pt,fit=(web)(comp)(uartpc),label={[font=\scriptsize]above:PC 上位机（HTTP 8765 / 动态编译 / 双精度参考校验）}] {};
+      \node[draw=gray,dashed,inner sep=8pt,fit=(bridge)(imem)(cpu)(dmem)(disp),label={[font=\scriptsize]below:Basys 3 FPGA（\texttt{top\_uart\_spice}，100 MHz）}] {};
+    \end{scope}
+
+    \draw[link] (web) -- node[above,font=\scriptsize]{JSON} (comp);
+    \draw[link] (comp) -- node[above,font=\scriptsize]{\texttt{.bin}} (uartpc);
+    \draw[link] (uartpc.south) -- ++(0,-0.55) -| node[pos=0.25,above,font=\scriptsize]{UART 115200 bps（变长指令帧 / 88B 响应帧）} (bridge.north);
+    \draw[link] (bridge.east) |- node[pos=0.7,above,font=\scriptsize]{写指令} (imem.west);
+    \draw[link] (imem.east) -| node[pos=0.3,above,font=\scriptsize]{\texttt{instr}} (cpu.north);
+    \draw[link] (bridge.east) |- node[pos=0.7,below,font=\scriptsize]{清场/写 \texttt{nonce}/读输出} (dmem.west);
+    \draw[link] (cpu.west) |- node[pos=0.3,below,font=\scriptsize]{访存读写} (dmem.east);
+    \draw[link] (bridge) -- node[right,font=\scriptsize]{\texttt{cycles/Av/Ri/Ro}} (disp);
+  \end{tikzpicture}
+}
+\captionof{figure}{SimpleSpice 方案 B 软硬件协同系统总体框图}\label{fig:top}
+\end{minipage}\end{center}
+
+\subsection*{2 模块职责}
+\noindent{\small\begin{tabularx}{\linewidth}{@{}p{.27\linewidth}L@{}}
+\toprule 模块 / 文件 & 核心职责 \\ \midrule
+\texttt{top\_uart\_spice.v} & 板级顶层与 4 阶段桥接状态机：收帧并写入 \texttt{imem}、清零 \texttt{dmem} 并写入 \texttt{nonce}、释放 \texttt{cpu\_reset} 并计时、监听 \texttt{0x600D} 后冻结 CPU 并回传 88B 帧 \\
+\texttt{mem\_inst\_ram.v} & 4 KB（$1024\times 32$ bit）可写指令存储器；复位期同步写、运行期组合读，综合为 Distributed RAM（LUTRAM），与原单周期取指时序完全兼容 \\
+\texttt{uart\_rx.v} / \texttt{uart\_tx.v} & 115200 bps 8N1 串口收发器；接收端含两级同步器、起始位中点采样及停止位帧错检测 \\
+\texttt{spice\_display.v} & 四位数码管动态扫描模块，实现周期数及 binary32 增益/阻抗的浮点转十进制、负号、自动小数点与四舍五入 \\
+\texttt{datapath.v} 等 CPU 核 & 五级流水线（IF/ID/EX/MEM/WB），含 \texttt{ALU}、\texttt{divider}、\texttt{fp\_addsub/mul/div}、\texttt{BTB}（64 项 2 位饱和计数器）及 \texttt{hazard} 前递/停顿控制 \\
+\texttt{compiler.py} + \texttt{audit\_spice.py} & PC 端动态编译器：仅生成 \texttt{build/latest/params\_gen.h}，直编静态 \texttt{simple\_spice.c}，强制校验 \texttt{nm -u}、\texttt{.rodata==0} 及 49 条指令白名单 \\
+\texttt{engine.py} + \texttt{board\_uart.py} & 调度 XSim 或 Basys 3 执行，完成 6 道响应校验，并与 \texttt{my\_reference.py}（float64 节点方程）进行逐项误差核对 \\
+\bottomrule\end{tabularx}}
+
+\subsection*{3 关键代码及分析}
+（1）\textbf{可写指令存储器与总线接管}（节选自 \texttt{SimpleSpice/rtl/top\_uart\_spice.v}）：
+\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true]
+wire imem_we = cpu_reset && (state == IMEM_WRITE) && !freeze;
+mem_inst_ram imem(.clk(clk), .we(imem_we), .waddr(imem_index),
+                  .wdata(buffer_word), .addr(pc), .inst(instr));
+datapath cpu_dp(clk, cpu_reset, pc, instr, cpu_addr, cpu_wdata, cpu_store, rdata, cpu_size);
+mem_data dmem(.clk(clk),
+              .write_en(cpu_reset ? bridge_dmem_we : cpu_store),
+              .addr    (cpu_reset ? bridge_dmem_addr : cpu_addr),
+              .writedata(cpu_reset ? bridge_dmem_wdata : cpu_wdata),
+              .sdsrc   (cpu_reset ? 2'b10 : cpu_size),
+              .readdata(rdata));
+wire finished = cpu_store && cpu_size==2'b10 && cpu_addr==32'h14 && cpu_wdata==32'h600d;
+\end{Verbatim}
+通过 \texttt{cpu\_reset} 对 \texttt{imem} 写使能及 \texttt{dmem} 读写端口实施互斥复用：串口加载与结果回传期间 CPU 处于复位态，由桥接状态机独占存储器；CRC 校验通过后释放 \texttt{cpu\_reset}，CPU 全速运行直至向 \texttt{0x14} 写入 \texttt{0x600D}，桥接器立即重新拉高 \texttt{cpu\_reset} 锁存周期数，无需向 CPU 添加外设总线或中断逻辑。
+
+（2）\textbf{防常量折叠屏障与 Zfinx 内联汇编}（节选自 \texttt{params\_gen.h} 与 \texttt{fp\_zfinx.h}）：
+\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true]
+static inline fp image_operand(fp value) {
+    __asm__ volatile ("" : "+r"(value));
+    return value;
+}
+// Zfinx 单精度浮点指令封装（opcode=0x53，直接复用通用寄存器）
+__asm__ volatile(".insn r 0x53, 0, " #funct7 ", %0, %1, %2" : "=r"(r) : "r"(a), "r"(b));
+\end{Verbatim}
+方案 B 将 13 个电路参数以宏定义写入 \texttt{params\_gen.h}，静态 \texttt{simple\_spice.c} 经 \texttt{image\_operand()} 读取参数。内联空汇编屏障与 \texttt{volatile} 浮点指令共同阻止 GCC 在 PC 端执行常量折叠，强制将参数编码为 \texttt{lui}/\texttt{addi} 立即数并在 FPGA CPU 上执行真实浮点运算；同时由 \texttt{objdump -h} 与链接脚本断言 \texttt{.rodata/.data} 为 0 字节，杜绝参数泄漏至数据段。
+
+\newpage
+\section*{四\enspace 时序、通信协议与上位机交互设计}
+系统采用单一 100 MHz 主时钟域，外部异步按键与串口输入均经两级触发器同步后进入状态机。在 UART 协议与硬件保护机制中，关键时序参数在硬件实现与行为仿真中的取值区分如下：
+
+\noindent{\small\begin{tabularx}{\linewidth}{@{}p{.30\linewidth}L L@{}}
+\toprule 参数或时序机制 & 实际硬件值（100 MHz） & 行为仿真值 \\ \midrule
+串口位宽 \texttt{BIT\_TICKS} & \texttt{868} 拍（115200 bps，约 $8.68\ \mu\text{s}$/bit） & \texttt{tb\_uart\_spice} 参数覆盖为 \texttt{20} 拍（200 ns/bit）以加速线级仿真 \\
+字节间空闲超时 \texttt{idle\_ticks} & \texttt{2,000,000} 拍（20 ms），防止半帧断线死锁 & 与硬件 RTL 一致 \\
+CPU 运行看门狗上限 & \texttt{50,000} 拍（$500\ \mu\text{s}$），超时强制复位 & 与硬件 RTL 一致（\texttt{test\_driver.py} 实测验证） \\
+\texttt{LED[1]} 串口活动展宽 & \texttt{5,000,000} 拍（50 ms） & 与硬件 RTL 一致 \\
+DMEM 预清场周期 & \texttt{34} 拍（清 \texttt{0x14}、\texttt{0x100..0x130}、\texttt{0x200..0x24C}） & 与硬件 RTL 一致 \\
+\bottomrule\end{tabularx}}
+
+\noindent 注：\texttt{tb\_uart\_spice.sv} 仅在实例化时将 \texttt{BIT\_TICKS} 覆盖为 \texttt{20} 以缩短仿真位宽，\texttt{top\_uart\_spice.v} 默认硬件值仍保持 \texttt{868}。
+
+\subsection*{1 本地 HTTP 接口与网页前端交互}
+上位机由本地 Python 服务（\texttt{server.py}，仅监听 \texttt{127.0.0.1:8765}）与静态网页前端（\texttt{index.html}、\texttt{app.js}、\texttt{circuit.js}、\texttt{style.css}）构成。服务端提供三类路由：\texttt{GET /api/ports} 枚举可用 Windows COM 串口；\texttt{POST /api/run} 接收 JSON 参数与执行模式（\texttt{basys3} 或 \texttt{xsim}，请求体限制 8 KB），依次触发动态编译、硬件/仿真执行和 float64 参考比对；\texttt{GET /api/artifact/latest/\{params,c,asm,dis,hex,bin\}} 提供最新一次编译产物的在线预览与下载。
+
+前端支持 CE/CB/CC 三拓扑原理图绘制与直流工作点实时标注，提供教学预设、XSim 与 Basys 3 真机模式切换以及参数修改自动清旧机制；底部面板支持展开查看三栏代码（C 源码、汇编与机器码变更高亮）、逐项相对误差以及原始 TX/RX 十六进制报文与校验状态。
+
+\subsection*{2 UART 串口帧格式与 PC 端接收校验}
+上位机（\texttt{board\_uart.py}，\texttt{pyserial}）与 Basys 3 经板载 USB-UART 通信，物理层为 \texttt{115200 bps, 8N1}，所有多字节字段与校验和均采用小端序，校验算法为 CRC-16/CCITT-FALSE（初值 \texttt{0xFFFF}、多项式 \texttt{0x1021}、无反射、终异或 0），覆盖帧头之后的全部载荷。典型编译镜像约 230--250 条指令（约 0.9--1.0 KB），串口下发耗时约 90 ms。
+
+\noindent{\small\begin{tabularx}{\linewidth}{@{}p{.16\linewidth}p{.20\linewidth}L@{}}
+\toprule 方向与长度 & 字节偏移 & 字段定义与说明 \\ \midrule
+PC $\rightarrow$ FPGA & \texttt{[0..1]} & 固定帧头 \texttt{0xAA 0x55} \\
+变长请求帧 & \texttt{[2]} & 命令字节 \texttt{0x02}（\texttt{LOAD\_IMEM\_AND\_RUN}） \\
+\texttt{11 + 4N} B & \texttt{[3..4]} & 指令字数 $N$（\texttt{uint16}，$1\le N\le 1024$） \\
+ & \texttt{[5..8]} & 本次随机 32 位挑战值 \texttt{nonce}（\texttt{uint32}） \\
+ & \texttt{[9..8+4N]} & $N$ 条 32 位 RISC-V 机器码，依次写入 \texttt{imem[0..N-1]} \\
+ & \texttt{[end-2..end-1]} & CRC-16（覆盖 \texttt{[2..end-3]}） \\ \midrule
+FPGA $\rightarrow$ PC & \texttt{[0..1]} & 固定响应帧头 \texttt{0x55 0xAA} \\
+固定响应帧 & \texttt{[2..5]} & CPU 实际执行周期数 \texttt{elapsed\_cycles}（\texttt{uint32}） \\
+88 B & \texttt{[6..85]} & 20 个输出字（来自 \texttt{dmem[0x200..0x24C]}） \\
+ & \texttt{[86..87]} & CRC-16（覆盖 \texttt{[2..85]}） \\
+\bottomrule\end{tabularx}}
+
+PC 端发送前先调用 \texttt{reset\_input\_buffer()} 清除串口残留字节（读超时 3 s、写超时 2 s），收齐 88 字节后由 \texttt{validate\_reply()} 顺序执行 6 道校验：（1）实际接收长度必须等于 88 字节；（2）帧头必须为 \texttt{0x55 0xAA}；（3）载荷重算 CRC-16 必须匹配帧尾；（4）动态签名必须满足 $\text{sig} = \text{nonce} \oplus \text{status} \oplus A_v \oplus R_i \oplus R_o \oplus \texttt{0x53504345}$；（5）魔数等于 \texttt{0x53504345} 且 $\text{status}\le 2$；（6）执行周期满足 $0 < \text{cycles} \le 50000$。任一项失败即返回 HTTP 502 并附带报文跟踪信息。
+
+\subsection*{3 FPGA 侧四阶段桥接状态机与 DMEM 接口（ABI）}
+FPGA 顶层 \texttt{top\_uart\_spice.v} 在 100 MHz 下以 4 个阶段完成软硬件协同：
+\begin{enumerate}
+  \item \textbf{收帧与写入 IMEM}（\texttt{HEADER\_A} $\rightarrow$ \texttt{CRC\_HI}）：全程保持 \texttt{cpu\_reset=1}，逐字节接收帧头、命令、字数与 \texttt{nonce}；每收满 4 字节按小端拼字写入 \texttt{mem\_inst\_ram}，并同步滚动计算 CRC-16；若遇帧错误、20 ms 字节间超时、非法字数或 CRC 错误，立即点亮 \texttt{led[3]} 并退回空闲态。
+  \item \textbf{DMEM 预清场与写入 \texttt{nonce}}（\texttt{CLEAR\_DMEM} $\rightarrow$ \texttt{WRITE\_NONCE}）：连续 34 拍清零 \texttt{0x14}、保留区 \texttt{0x100..0x130} 及输出区 \texttt{0x200..0x24C}；随后将 \texttt{nonce} 写入 \texttt{0x134}，同时清零 \texttt{elapsed\_cycles} 并拉低 \texttt{cpu\_reset}。
+  \item \textbf{CPU 执行与看门狗监控}（\texttt{RUN}）：每拍递增 \texttt{elapsed\_cycles}；监测到 CPU 向 \texttt{0x14} 写入 \texttt{0x600D} 后立即拉高 \texttt{cpu\_reset} 冻结处理器并进入回传阶段；若运行达 50,000 拍仍未完成，则强制复位并丢弃本次任务。
+  \item \textbf{结果锁存与 88B 回传}（\texttt{REPLY\_A} $\rightarrow$ \texttt{SEND\_CRC\_HI}）：依次发送 \texttt{0x55 0xAA}、\texttt{elapsed\_cycles}、\texttt{dmem[0x200..0x24C]} 共 20 字（读取同时锁存 \texttt{status}、$A_v$、$R_i$、$R_o$ 送往数码管）以及实时生成的 2 字节 CRC-16，发完后返回 \texttt{HEADER\_A} 等待下一次请求。
+\end{enumerate}
+
+CPU 与桥接器通过 \texttt{spice\_abi.h} 约定的内存接口（ABI）交互：\texttt{0x100..0x133} 为保留占位区（13 字，运行前清零，方案 B 下参数直接编入指令立即数，CPU 不读此区）；\texttt{0x134} 存放 \texttt{nonce}；\texttt{0x200..0x24C} 依次存放 \texttt{status}、17 个 binary32 电路指标、魔数 \texttt{0x53504345} 及签名；全部写回完成后向 \texttt{0x14} 写入 \texttt{0x0000600D}。
+
+\section*{五\enspace 引脚约束与工程文件}
+下表依据最终约束文件 \texttt{SimpleSpice/constrs/basys3\_uart\_spice.xdc} 整理，全部端口采用 \texttt{LVCMOS33} 电平标准，\texttt{CFGBVS=VCCO}、\texttt{CONFIG\_VOLTAGE=3.3}；对异步外部输入 \texttt{\{BTNC RsRx sw[*]\}} 设置了 \texttt{set\_false\_path}。
+
+\noindent{\small\begin{tabularx}{\linewidth}{@{}p{.26\linewidth}p{.32\linewidth}L@{}}
+\toprule 顶层端口 & Basys 3 板上位置 & FPGA 引脚与约束 \\ \midrule
+\texttt{clk} & 100 MHz 板载晶振 & \texttt{W5}（\texttt{create\_clock -period 10.000}） \\
+\texttt{BTNC} & 中央按键（硬件冻结） & \texttt{U18} \\
+\texttt{RsRx} / \texttt{RsTx} & USB-UART 串口（J4） & \texttt{B18}（RX） / \texttt{A18}（TX） \\
+\texttt{sw[1:0]} & 拨码开关 SW1--SW0 & \texttt{V16}（\texttt{sw[1]}）、\texttt{V17}（\texttt{sw[0]}） \\
+\texttt{led[3:0]} & 状态指示灯 LD3--LD0 & \texttt{V19, U19, E19, U16} \\
+\texttt{seg[6:0]}, \texttt{dp} & 七段数码管段选与小数点 & \texttt{U7, V5, U5, V8, U8, W6, W7}，\texttt{dp: V7} \\
+\texttt{an[3:0]} & 四位数码管位选 & \texttt{W4, V4, U4, U2} \\
+\bottomrule\end{tabularx}}
+
+\noindent{\small\begin{tabularx}{\linewidth}{@{}p{.38\linewidth}L@{}}
+\toprule 核心工程与脚本文件 & 用途 \\ \midrule
+\texttt{SimpleSpice\_PlanB.xpr} & Vivado 2019.1 板级综合/实现工程（顶层 \texttt{top\_uart\_spice}，位流来源为 12.15 收敛版本） \\
+\texttt{SimpleSpice/rtl/*.v} & 5 份外围硬件 RTL（桥接、可写指令 RAM、UART 收发、数码管显示） \\
+\texttt{Project5/.../sources\_1/new/*.v} & 五级流水线 RISC-V CPU 核心 RTL（\texttt{datapath}、\texttt{ALU}、\texttt{BTB}、\texttt{fp\_*} 等） \\
+\texttt{SimpleSpice/software/*} & 静态 \texttt{simple\_spice.c}、\texttt{spice\_abi.h}、\texttt{fp\_zfinx.h}、\texttt{startup.S}、\texttt{simple\_spice.ld} 及审计脚本 \\
+\texttt{SimpleSpice/webapp/*} & 本地 HTTP 服务、动态编译器、UART 驱动、float64 参考模型与前端界面 \\
+\texttt{SimpleSpice/sim/tb\_*.sv} & CPU 执行仿真与 UART 线级协议仿真 testbench \\
+\bottomrule\end{tabularx}}
+
+\newpage
+\section*{六\enspace 仿真验证与结果分析}
+本系统分层完成指令级验证、编译器回归、电路模型回归、UART 线级仿真及布线后静态时序分析，验证范围与结果汇总如下：
+
+\noindent{\small\begin{tabularx}{\linewidth}{@{}p{.26\linewidth}L@{}}
+\toprule 验证层次 & 方法与实际结果 \\ \midrule
+CPU 49 条指令定向验证 & 运行 \texttt{Project5/verification/run.ps1}（顶层 \texttt{tb\_classroom}），覆盖 16 个分类程序、49 种 RV32IM+Zfinx 指令，核对 61 次非零寄存器写回，\textbf{0 项失败}（总时长 5080 ns） \\
+动态编译器与产物回归 & 运行 \texttt{verification/test\_compiler.py -v}（GCC 15.2.0），校验 \texttt{params\_gen.h} 生成、\texttt{nm -u} 无未解析符号、\texttt{.rodata==0}、49 指令白名单审计、机器码 diff 及 6 个下载接口，\textbf{全部通过} \\
+12 组电路教学用例回归 & 覆盖 CE/CB/CC 三拓扑及放大/截止/饱和区；基线回归（\texttt{results.md}）12/12 全部通过，最大相对误差 $1.27\times 10^{-7}$（远优于 $10^{-4}$ 阈值）；12.16 动态编译版三拓扑 XSim 端到端通过 \\
+UART 线级协议仿真 & 运行 \texttt{tb\_uart\_spice.sv}（\texttt{BIT\_TICKS=20}），验证变长指令帧刷入 \texttt{imem}、冻结拒收、坏 CRC 报错、88B 响应及与独立 CPU 实例逐字比对（对应图~\ref{fig:wave1}、图~\ref{fig:wave2}） \\
+静态时序与资源分析 & Vivado 2019.1 布线后报告（\texttt{routed\_timing.rpt}、\texttt{utilization.rpt}）：100 MHz 满足建立/保持时间，0 违例 \\
+\bottomrule\end{tabularx}}
+
+\subsection*{1 典型电路回归结果汇总}
+下表摘自 \texttt{SimpleSpice/verification/results.md} 中 12 组人工选取教学用例的典型实测数据（CPU 为 IEEE-754 binary32 运算，Python 参考模型采用 float64 节点方程求解）：
+
+\noindent{\small\begin{tabularx}{\linewidth}{@{}L c r r c@{}}
+\toprule 测试用例 & 工作区 & CPU 周期（基线） & 最大相对误差 & 核对结论 \\ \midrule
+CE / 交流旁路 & ACTIVE & 754 & $1.27\times 10^{-7}$ & 通过 \\
+CE / 射极负反馈 & ACTIVE & 992 & $1.21\times 10^{-7}$ & 通过 \\
+CB / 有限源电阻 & ACTIVE & 928 & $8.64\times 10^{-8}$ & 通过 \\
+CC / 集电极接电源 & ACTIVE & 839 & $7.05\times 10^{-8}$ & 通过 \\
+CE / 截止 & CUTOFF & 190 & $4.73\times 10^{-8}$ & 通过 \\
+CE / 饱和 & SATURATION & 593 & $4.44\times 10^{-8}$ & 通过 \\
+\bottomrule\end{tabularx}}
+\noindent 注：表中周期数与误差记录来自 302 字基线镜像全量回归；12.16 动态编译版因参数直接内联为立即数，单次编译生成约 230--250 字（例如 CC 预设生成 920 字节 / 230 条指令），待终稿前按需补充 12.16 全量 12 组新周期数对照表。
+
+\subsection*{2 布线后时序与资源利用（100 MHz）}
+依据兼容位流对应的布线后报告（\texttt{top\_uart\_spice}，\texttt{xc7a35tcpg236-1}，时钟周期 10.000 ns）：
+\begin{itemize}
+  \item \textbf{时序收敛}：建立时间最差裕量 $\text{WNS}=+0.038\text{ ns}$，保持时间最差裕量 $\text{WHS}=+0.034\text{ ns}$，脉冲宽度最差裕量 $\text{WPWS}=+3.750\text{ ns}$，建立/保持违例端点均为 0。
+  \item \textbf{资源占用}：Slice LUTs 使用 4883 / 20800（23.48\%，其中逻辑 LUT 3524 个，Distributed RAM 1359 个）；Slice Registers 使用 2107 / 41600（5.06\%，Latch 为 0）；DSP48E1 使用 7 / 90（7.78\%）；Block RAM 使用 0 / 50；Bonded IOB 使用 22 / 106（20.75\%）。
+\end{itemize}
+需要说明，行为仿真不包含布线延迟，因此功能验证与布线后时序分析分别承担逻辑正确性与物理频率收敛的验证职责。此外，此前对底层浮点单元的 UVM 随机测试（2181 组）在 3 组最小正规数下溢边界用例上曾发现向零截断差异，常规电路参数范围不受影响，后续可针对次正规数舍入继续完善。
+
+\newpage
+\section*{七\enspace 设计改进与调试过程}
+\subsection*{1 架构升级：从“固定固件传参”演进为“方案 B 动态编译灌入 IMEM”}
+早期版本采用传统嵌入式固件模式：机器码在 Vivado 综合时固化于只读 ROM（\texttt{mem\_inst}），每次网页运行仅通过串口发送 56 字节参数写入 \texttt{dmem}。该方式虽通信延迟低，但每修改一次 C 端算法都需重新综合布线数分钟，且难以直观展示“C $\rightarrow$ 汇编 $\rightarrow$ 机器码 $\rightarrow$ FPGA 执行”的完整计算机系统栈。
+
+为此，系统升级为方案 B 动态编译架构：硬件端以组合读、同步写的 \texttt{mem\_inst\_ram}（LUTRAM）替换只读 ROM，在保持单周期取指时序和 CPU 核心零改动的前提下支持串口在线刷写指令；软件端在 12.16 重构版中进一步精简为仅生成 \texttt{build/latest/params\_gen.h} 并直接编译静态 \texttt{simple\_spice.c}，配合网页三栏实时展示与机器码差异高亮，单次编译加串口加载总耗时控制在 1 秒以内，实现了通用位流一次烧录、软件算法随时动态下发运行。
+
+\subsection*{2 具体调试问题与修正}
+\textbf{（1）BTB 两位饱和计数器递减条件缺陷修复}：复核分支目标缓冲模块 \texttt{BTB.v} 时发现，原代码在分支未跳转分支的递减条件误写为 \texttt{!branch}，而外层条件块已要求 \texttt{branch} 为真，导致该递减分支永远无法触发，预测计数器只能递增不能回落。将其修正为 \texttt{(!branch\_en) \&\& (counter[PC[7:2]] != 2'b00)} 后，重新综合实现并在 100 MHz 下通过时序收敛与全量回归。
+
+\textbf{（2）动态编译常量折叠与数据段泄漏防护}：将电路参数改为编译期宏常量后，GCC 在 \texttt{-Os} 优化下容易直接将纯常量表达式在 PC 端折叠为最终结果，或将浮点常量放入 \texttt{.rodata} 常量池（硬件不搬运数据段，会导致 CPU 读到全零）。通过引入 \texttt{image\_operand()} 内联汇编屏障、为 4 条 Zfinx \texttt{.insn} 封装添加 \texttt{volatile} 修饰，并在编译链路增加 \texttt{objdump -h} 零数据段检查与链接脚本 \texttt{ASSERT(SIZEOF(.unsupported)==0)} 断言，彻底消除了常量折叠与 \texttt{.rodata} 泄漏隐患。
+
+\section*{八\enspace 上板验证与实验心得}
+\subsection*{1 实物结果}
+系统已完成 Vivado 2019.1 综合、布局布线及位流生成（\texttt{top\_uart\_spice.bit}），并通过 JTAG 下载至 Basys 3 开发板。使用 12.15 兼容位流经板载 USB-UART（\texttt{COM3}，115200 bps）运行 12 组教学用例实板通信测试，12/12 均通过 CRC-16 与动态 \texttt{nonce} 签名校验，且执行周期与 XSim 仿真一致；现场按住 \texttt{BTNC} 冻结按键时上位机按预期报超时错误，松开后恢复正常响应。终稿提交前需补拍板卡实物与网页联调照片填入下图。
+
+\ReportFigure[width=.72\linewidth,height=56mm,keepaspectratio]
+  {figures/board_photo.jpg}
+  {Basys 3 上板运行与网页联调实物图（待补）}
+  {fig:board}
+  {待补说明：拍摄 Basys 3 数码管显示增益/周期数、LED 状态及电脑端网页三栏机器码界面，并注明对应电路拓扑、拨码开关 \texttt{sw[1:0]} 状态与实测数值。}
+
+\subsection*{2 实验体会}
+\relax[待本人确认与补充：建议围绕“五级流水线数据对齐与时序收敛”“零侵入式 UART 桥接设计”以及“从高层 C 代码到裸机机器码再到 FPGA 硬件执行的完整链路理解”补充个人真实体会。]
+
+\subsection*{3 演示视频与参考资料}
+演示视频：\relax[待补：填写最终录制的演示视频文件名，建议包含位流下载、网页改参实时编译、数码管切换及 \texttt{BTNC} 冻结反证过程。]
+
+参考资料：Digilent Basys 3 Reference Manual 与 Master XDC；RISC-V Unprivileged ISA Specification（RV32IM / Zfinx）；Purdue ECE 255 BJT Small-Signal Model 讲义；项目仓库与内部技术文档（\texttt{QUICK\_NAV.md}、\texttt{SimpleSpice\_系统原理与实现指南.md}）。
+
+\begin{WavePages}
+\WavePageTitle{仿真波形\enspace 关键功能验证（待补截图）}
+\ReportFigure{figures/wave_01.png}{UART 变长指令帧接收、\texttt{mem\_inst\_ram} 写入与 \texttt{cpu\_reset} 释放波形（待补）}{fig:wave1}
+  {待补说明：建议从 \texttt{tb\_uart\_spice} 截取 \texttt{state}、\texttt{rx\_valid}、\texttt{imem\_we}、\texttt{imem\_index}、\texttt{cpu\_reset} 与 \texttt{finished} 信号，标注指令灌入结束、CRC 校验通过及释放复位的时刻。}
+\ReportFigure{figures/wave_02.png}{RISC-V CPU 执行三极管分析程序与 88B 响应回传波形（待补）}{fig:wave2}
+  {待补说明：建议截取 CPU 写 \texttt{0x14 = 0x600D} 结束计时、\texttt{elapsed\_cycles} 锁存以及 \texttt{RsTx} 回传响应帧的关键阶段。}
+\WavePageNumber
+\end{WavePages}
+
+\section*{附录\enspace 工程目录与文件作用}
+以下列出当前主力版本（\texttt{simplespice\_planb\_20261216}）与兼容位流工程的核心目录结构：
+\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true]
+simplespice_planb_20261216/
+├── QUICK_NAV.md                      # 核心文件速查与启动入口
+├── Project5/                         # 五级流水线 RISC-V CPU 核心与 49 指令验证
+│   ├── Project5.srcs/sources_1/new/  # datapath, ALU, BTB, hazard, fp_addsub/mul/div 等
+│   ├── Project5.srcs/sim_1/new/      # tb_classroom 及 16 组指令分类 testbench
+│   └── verification/                 # 参考模型、自动比对脚本与 results/summary.json
+└── SimpleSpice/                      # SimpleSpice 方案 B 软硬件系统
+    ├── rtl/                          # top_uart_spice.v, mem_inst_ram.v, uart_rx/tx.v, spice_display.v
+    ├── constrs/                      # basys3_uart_spice.xdc
+    ├── sim/                          # tb_uart_spice.sv, tb_simple_spice.sv, tb_spice_nonce.sv
+    ├── software/                     # simple_spice.c, spice_abi.h, fp_zfinx.h, startup.S, audit_spice.py
+    ├── webapp/                       # server.py, engine.py, compiler.py, board_uart.py, my_reference.py, 前端
+    ├── verification/                 # test_compiler.py, regression.py, board_compare.py, results.md
+    └── build/latest/                 # 每次运行动态生成的 params_gen.h, .s, .elf, .dis, .bin, .txt
+\end{Verbatim}
+\noindent 硬件板级顶层为 \texttt{top\_uart\_spice}（位流共用 \texttt{simplespice\_planb\_20261215} 中已 100 MHz 收敛的 \texttt{top\_uart\_spice.bit}）；仿真顶层按验证目标分别为 \texttt{tb\_classroom}（CPU 指令集）、\texttt{tb\_simple\_spice}（单次电路求解）和 \texttt{tb\_uart\_spice}（UART 线级协议）。
+
+\end{document}
